@@ -23,7 +23,7 @@ Give learners a clear, hands-on daily path with runnable Cargo projects and test
 | **96–100** | **RAG Projects** | Chunking, vector similarity, grounded Q&A ([`day100_rag_assistant`](projects/day100_rag_assistant)) |
 | **Post-100** | **4 Agentic Capstones** | AI Agent, MCP Server, RAG Assistant, and Multi-Agent Orchestrator ([`day104_multi_agent_orchestrator`](projects/day104_multi_agent_orchestrator)) |
 
-See [CURRICULUM.md](CURRICULUM.md) for the full 100-day exercise list and [FUNDAMENTALS.md](FUNDAMENTALS.md) for the complete Rust fundamentals theory guide (variables, loops, ownership, structs, enums, error handling).
+See [docs/LEARNING_GUIDE.md](docs/LEARNING_GUIDE.md) for the step-by-step beginner guide, [CURRICULUM.md](CURRICULUM.md) for the 100-day list, and [FUNDAMENTALS.md](FUNDAMENTALS.md) for core Rust theory.
 
 ---
 

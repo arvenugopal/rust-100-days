@@ -1,21 +1,26 @@
 # Day 028: Vectors (Vec<T>)
 
-## 1. Theory & Explanation
-**Vectors (Vec<T>)** is a core building block in Rust. Understanding how Rust enforces safety, types, and zero-cost abstractions here prepares you for building reliable systems, AI agents, MCP servers, and RAG pipelines.
+**Goal:** use the list type you'll reach for most.
 
-## 2. Practical Exercise (`main.rs`)
-Open `main.rs` in this folder, review `solve(input)` and `tests::test_day_028`, and experiment by modifying the logic and assertions.
+## Theory
+- `Vec<T>` is a growable list on the heap: `Vec::new()`, `vec![1, 2, 3]`, `Vec::with_capacity(n)`.
+- Add and remove: `push`, `pop`, `insert`, `remove`, `extend`, `drain(range)`, `retain(|x| ..)`, `clear`.
+- Read: `v[i]` panics when out of range; `v.get(i)` returns `Option`. Also `first`, `last`, `len`, `is_empty`, `contains`.
+- Sort: `sort()`, `sort_unstable()` (faster, no order guarantee for equal items), `sort_by(|a, b| ..)`, `sort_by_key`. Then `dedup()` removes neighbours that are equal.
+- Pass `&[T]` to functions that only read; `&mut Vec<T>` when they need to grow or shrink the list.
+- `.to_vec()` copies a slice into a new Vec.
 
-## 3. Steps to Run on Your Laptop
-1. Open your terminal and navigate to this day's folder:
-   ```bash
-   cd days/day028
-   ```
-2. Run the unit test:
-   ```bash
-   rustc --edition 2021 --test main.rs -o /tmp/day028_test && /tmp/day028_test
-   ```
-3. Compile and run the program:
-   ```bash
-   rustc --edition 2021 main.rs -o /tmp/day028 && /tmp/day028
-   ```
+## Code in `main.rs`
+- `push_bounded` keeps only the newest `max` samples using `drain`.
+- `slowest` sorts by RTT descending, breaking ties by host name with `.then(..)`.
+- `main` walks through the common Vec methods.
+
+## Exercise
+Write `median_rtt(&[Sample]) -> Option<u32>`: `None` when empty, else the middle value after sorting (the lower middle for an even count).
+
+## Run it
+```bash
+cd days/day028
+rustc --edition 2021 --test main.rs -o /tmp/day028_test && /tmp/day028_test
+rustc --edition 2021 main.rs -o /tmp/day028 && /tmp/day028
+```

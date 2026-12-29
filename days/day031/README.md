@@ -1,21 +1,25 @@
 # Day 031: HashSet<T>
 
-## 1. Theory & Explanation
-**HashSet<T>** is a core building block in Rust. Understanding how Rust enforces safety, types, and zero-cost abstractions here prepares you for building reliable systems, AI agents, MCP servers, and RAG pipelines.
+**Goal:** track unique values and compare groups of them.
 
-## 2. Practical Exercise (`main.rs`)
-Open `main.rs` in this folder, review `solve(input)` and `tests::test_day_031`, and experiment by modifying the logic and assertions.
+## Theory
+- `HashSet<T>` stores unique values. `insert` returns `false` if the value was already there, which makes duplicate checks a one-liner.
+- Membership: `contains(&x)`, fast regardless of size.
+- Set operations return iterators: `union`, `intersection`, `difference`, `symmetric_difference`.
+- They answer change questions directly: rules added (`new - old`), removed (`old - new`), unchanged (`old ∩ new`).
+- `BTreeSet` keeps values sorted; use it when you print or compare ordered output.
+- Build from a list: `let s: HashSet<_> = list.iter().copied().collect();` or `HashSet::from([1, 2])`.
 
-## 3. Steps to Run on Your Laptop
-1. Open your terminal and navigate to this day's folder:
-   ```bash
-   cd days/day031
-   ```
-2. Run the unit test:
-   ```bash
-   rustc --edition 2021 --test main.rs -o /tmp/day031_test && /tmp/day031_test
-   ```
-3. Compile and run the program:
-   ```bash
-   rustc --edition 2021 main.rs -o /tmp/day031 && /tmp/day031
-   ```
+## Code in `main.rs`
+- `diff_rules(before, after)` returns added rules, removed rules and how many stayed.
+- `first_duplicate` finds the first repeated IP using `insert`'s return value.
+
+## Exercise
+Write `common_ports(&[Vec<u16>]) -> Vec<u16>`: the ports open on every host, sorted. Start from the first host's set and intersect with each of the rest.
+
+## Run it
+```bash
+cd days/day031
+rustc --edition 2021 --test main.rs -o /tmp/day031_test && /tmp/day031_test
+rustc --edition 2021 main.rs -o /tmp/day031 && /tmp/day031
+```

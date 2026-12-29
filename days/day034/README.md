@@ -1,21 +1,27 @@
 # Day 034: Traits & Implementations
 
-## 1. Theory & Explanation
-**Traits & Implementations** is a core building block in Rust. Understanding how Rust enforces safety, types, and zero-cost abstractions here prepares you for building reliable systems, AI agents, MCP servers, and RAG pipelines.
+**Goal:** define shared behaviour and implement it for several types.
 
-## 2. Practical Exercise (`main.rs`)
-Open `main.rs` in this folder, review `solve(input)` and `tests::test_day_034`, and experiment by modifying the logic and assertions.
+## Theory
+- `trait HealthCheck { fn name(&self) -> String; fn check(&self) -> Result<String, String>; }` lists what a type must provide.
+- `impl HealthCheck for TcpCheck { .. }` provides it for one type.
+- Use it two ways:
+  - **generics** (`fn run<C: HealthCheck>(c: &C)`): the type is fixed at compile time, fastest;
+  - **trait objects** (`Box<dyn HealthCheck>`): mix different types in one list, chosen at run time.
+- Standard traits work the same way. Implement `fmt::Display` and `{}` printing and `.to_string()` work.
+- You can implement your own trait for standard types, and standard traits for your own types, but not a standard trait for a standard type.
 
-## 3. Steps to Run on Your Laptop
-1. Open your terminal and navigate to this day's folder:
-   ```bash
-   cd days/day034
-   ```
-2. Run the unit test:
-   ```bash
-   rustc --edition 2021 --test main.rs -o /tmp/day034_test && /tmp/day034_test
-   ```
-3. Compile and run the program:
-   ```bash
-   rustc --edition 2021 main.rs -o /tmp/day034 && /tmp/day034
-   ```
+## Code in `main.rs`
+- `TcpCheck` and `DiskCheck` both implement `HealthCheck`.
+- `run_all(&[Box<dyn HealthCheck>])` runs a mixed list and formats OK/FAIL lines.
+- `DiskCheck` also implements `Display`.
+
+## Exercise
+Add `HttpCheck { url, status }` and implement `HealthCheck` for it: healthy for any 2xx status. Add it to the list in `main` without changing `run_all`.
+
+## Run it
+```bash
+cd days/day034
+rustc --edition 2021 --test main.rs -o /tmp/day034_test && /tmp/day034_test
+rustc --edition 2021 main.rs -o /tmp/day034 && /tmp/day034
+```

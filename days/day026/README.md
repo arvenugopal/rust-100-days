@@ -1,21 +1,26 @@
 # Day 026: The ? Operator
 
-## 1. Theory & Explanation
-**The ? Operator** is a core building block in Rust. Understanding how Rust enforces safety, types, and zero-cost abstractions here prepares you for building reliable systems, AI agents, MCP servers, and RAG pipelines.
+**Goal:** pass errors up the call chain with one character.
 
-## 2. Practical Exercise (`main.rs`)
-Open `main.rs` in this folder, review `solve(input)` and `tests::test_day_026`, and experiment by modifying the logic and assertions.
+## Theory
+- `let n = text.parse::<u16>()?;` means: if it's `Err`, return that error from this function now; if `Ok`, give me the value.
+- `?` only works in a function that returns `Result` (or `Option`, for `?` on Options).
+- `?` calls `From::from` on the error, so a `ParseIntError` turns into your `ConfigError` if you implement `From<ParseIntError> for ConfigError`.
+- `ok_or` / `ok_or_else` turn an `Option` into a `Result` so you can use `?` on it with a real error.
+- Implement `Display` so errors read well: `println!("error: {e}")`.
+- In `main`, return `Result<(), Box<dyn std::error::Error>>` to use `?` there too.
 
-## 3. Steps to Run on Your Laptop
-1. Open your terminal and navigate to this day's folder:
-   ```bash
-   cd days/day026
-   ```
-2. Run the unit test:
-   ```bash
-   rustc --edition 2021 --test main.rs -o /tmp/day026_test && /tmp/day026_test
-   ```
-3. Compile and run the program:
-   ```bash
-   rustc --edition 2021 main.rs -o /tmp/day026 && /tmp/day026
-   ```
+## Code in `main.rs`
+- `get(text, key)` finds a `key=value` line or returns `MissingKey`.
+- `load_listener` reads three keys with `?` on each; a bad number converts through `From<ParseIntError>`.
+- `domain_of` uses `?` on an Option.
+
+## Exercise
+Write `sum_csv("10, 20, 30") -> Result<u64, ParseIntError>`. The first bad number must fail the whole sum, using `?` inside the loop.
+
+## Run it
+```bash
+cd days/day026
+rustc --edition 2021 --test main.rs -o /tmp/day026_test && /tmp/day026_test
+rustc --edition 2021 main.rs -o /tmp/day026 && /tmp/day026
+```

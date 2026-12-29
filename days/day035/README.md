@@ -1,21 +1,25 @@
 # Day 035: Default Trait Methods
 
-## 1. Theory & Explanation
-**Default Trait Methods** is a core building block in Rust. Understanding how Rust enforces safety, types, and zero-cost abstractions here prepares you for building reliable systems, AI agents, MCP servers, and RAG pipelines.
+**Goal:** give a trait useful behaviour that implementers get for free.
 
-## 2. Practical Exercise (`main.rs`)
-Open `main.rs` in this folder, review `solve(input)` and `tests::test_day_035`, and experiment by modifying the logic and assertions.
+## Theory
+- A trait method with a body is a **default method**. Implementers get it automatically and can override it.
+- Default methods can call the required ones. Here, `call` validates input and then calls `run`, so every tool gets the same checks.
+- Keep the required surface small (`name`, `run`) and build the rest as defaults (`description`, `max_input_len`, `call`).
+- Override only what differs: `WordCount` changes `description` and `max_input_len`.
+- This is the pattern behind the agent's tool registry in Capstone 1.
 
-## 3. Steps to Run on Your Laptop
-1. Open your terminal and navigate to this day's folder:
-   ```bash
-   cd days/day035
-   ```
-2. Run the unit test:
-   ```bash
-   rustc --edition 2021 --test main.rs -o /tmp/day035_test && /tmp/day035_test
-   ```
-3. Compile and run the program:
-   ```bash
-   rustc --edition 2021 main.rs -o /tmp/day035 && /tmp/day035
-   ```
+## Code in `main.rs`
+- `Tool` has two required methods and three defaults.
+- `Upper` uses every default; `WordCount` overrides two.
+- `call` rejects empty or too-long input before `run` sees it.
+
+## Exercise
+Write a `Hostname` tool that only implements `name` and `run`: it trims and lowercases the input, and fails if the hostname contains spaces. Check that `call("   ")` fails through the default validation.
+
+## Run it
+```bash
+cd days/day035
+rustc --edition 2021 --test main.rs -o /tmp/day035_test && /tmp/day035_test
+rustc --edition 2021 main.rs -o /tmp/day035 && /tmp/day035
+```

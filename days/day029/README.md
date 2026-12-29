@@ -1,21 +1,26 @@
 # Day 029: Strings (String vs &str)
 
-## 1. Theory & Explanation
-**Strings (String vs &str)** is a core building block in Rust. Understanding how Rust enforces safety, types, and zero-cost abstractions here prepares you for building reliable systems, AI agents, MCP servers, and RAG pipelines.
+**Goal:** build, clean and inspect text correctly.
 
-## 2. Practical Exercise (`main.rs`)
-Open `main.rs` in this folder, review `solve(input)` and `tests::test_day_029`, and experiment by modifying the logic and assertions.
+## Theory
+- `String` owns growable UTF-8 text. `&str` borrows text. Take `&str` parameters, return `String` when you make new text.
+- Build: `String::new()`, `String::with_capacity(n)`, `push(char)`, `push_str(&str)`, `+=`, `format!`. `a + &b` moves `a` and borrows `b`.
+- Inspect: `len()` (bytes), `chars().count()` (characters), `contains`, `starts_with`, `find`, `split`, `split_whitespace`, `lines`.
+- Change: `trim`, `to_lowercase`, `to_uppercase`, `replace`, `repeat`.
+- No `s[0]`: one character can be several bytes. Use `chars()`, `char_indices()` or methods that find boundaries for you.
+- Collect characters back into a String: `.chars().map(..).collect::<String>()`.
 
-## 3. Steps to Run on Your Laptop
-1. Open your terminal and navigate to this day's folder:
-   ```bash
-   cd days/day029
-   ```
-2. Run the unit test:
-   ```bash
-   rustc --edition 2021 --test main.rs -o /tmp/day029_test && /tmp/day029_test
-   ```
-3. Compile and run the program:
-   ```bash
-   rustc --edition 2021 main.rs -o /tmp/day029 && /tmp/day029
-   ```
+## Code in `main.rs`
+- `log_line` builds a syslog-style line with `push`, `push_str` and `+=`.
+- `mask` hides all but the last 4 characters, counting characters, not bytes.
+- `slug` turns a name into `kebab-case`.
+
+## Exercise
+Write `word_counts(text) -> Vec<(String, usize)>`: lowercase, split on anything that isn't a letter or digit, count, then sort by count (highest first) and word.
+
+## Run it
+```bash
+cd days/day029
+rustc --edition 2021 --test main.rs -o /tmp/day029_test && /tmp/day029_test
+rustc --edition 2021 main.rs -o /tmp/day029 && /tmp/day029
+```

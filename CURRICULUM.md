@@ -1,6 +1,6 @@
 # 100 Days of Rust: Curriculum
 
-Each day links to its folder: theory, exercise and tested code. Days 1 to 40 have full lessons; later days are being written in batches.
+Each day links to its folder: theory, exercise and tested code. All 100 days have full lessons.
 
 ## Phase 1: Basics (Days 1–20)
 - [Day 001](days/day001): Hello Rust & Cargo

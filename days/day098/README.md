@@ -1,21 +1,26 @@
 # Day 098: Eval Harness
 
-## 1. Theory & Explanation
-**Eval Harness** is a core building block in Rust. Understanding how Rust enforces safety, types, and zero-cost abstractions here prepares you for building reliable systems, AI agents, MCP servers, and RAG pipelines.
+**Goal:** measure how well a system answers with a fixed set of test cases and checks, and compare two versions to catch regressions.
 
-## 2. Practical Exercise (`main.rs`)
-Open `main.rs` in this folder, review `solve(input)` and `tests::test_day_098`, and experiment by modifying the logic and assertions.
+## Theory
+- Unit tests check code paths. An **evaluation** (eval) checks behaviour on realistic inputs: does the assistant answer the questions people actually ask, correctly?
+- An eval set is a list of **cases**: an input and one or more **checks** on the output. Exact match is rarely right for text; use checks like "contains", "doesn't contain", "number within a tolerance", "says I don't know".
+- Run every case, record pass or fail per check, and report a **score**. Keep failures with their output, because the reason matters more than the number.
+- Compare versions on the **same** cases. A new version that scores higher overall but fails cases the old one passed has **regressions**; list them before shipping.
+- Tag cases (returns, delivery, refusals) so you can see which area got better or worse.
+- Keep the set growing: every real failure you find becomes a new case. With a real model, run each case a few times, since answers vary.
 
-## 3. Steps to Run on Your Laptop
-1. Open your terminal and navigate to this day's folder:
-   ```bash
-   cd days/day098
-   ```
-2. Run the unit test:
-   ```bash
-   rustc --edition 2021 --test main.rs -o /tmp/day098_test && /tmp/day098_test
-   ```
-3. Compile and run the program:
-   ```bash
-   rustc --edition 2021 main.rs -o /tmp/day098 && /tmp/day098
-   ```
+## Code in `main.rs`
+- `Check` has `Contains`, `NotContains`, `NumberNear` and `SaysUnknown`; `check_passes` applies one.
+- `answer_v1` and `answer_v2` are two versions of a simple help-desk answerer; v2 fixes some answers and breaks one.
+- `run_eval` scores a version and `regressions` lists cases that v1 passed and v2 fails.
+
+## Exercise
+Add a `by_tag` report that shows passed/total for each tag, and print it for both versions. Test it.
+
+## Run it
+```bash
+cd days/day098
+rustc --edition 2021 --test main.rs -o /tmp/day098_test && /tmp/day098_test
+rustc --edition 2021 main.rs -o /tmp/day098 && /tmp/day098
+```

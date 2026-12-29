@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rust Fundamentals Cheat Sheet | 100 Days of Rust</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #0f172a; color: #e2e8f0; line-height: 1.5; }
+    header { background: linear-gradient(135deg, #ea580c, #dc2626); padding: 32px 20px; text-align: center; color: #fff; }
+    header h1 { margin: 0 0 6px; font-size: 2rem; }
+    header a { color: #fff; text-decoration: underline; }
+    main { max-width: 1200px; margin: 24px auto; padding: 0 16px; }
+    a { color: #38bdf8; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    #search { width: 100%; box-sizing: border-box; padding: 12px 14px; font-size: 1rem; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #e2e8f0; margin-bottom: 14px; }
+    nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+    nav a { background: #1e293b; border: 1px solid #334155; border-radius: 999px; padding: 4px 12px; font-size: 0.85rem; color: #e2e8f0; }
+    nav a:hover { border-color: #fb923c; text-decoration: none; }
+    section { margin-bottom: 28px; }
+    h2 { color: #fb923c; margin: 0 0 10px; font-size: 1.3rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+    .item { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px; }
+    .item h3 { margin: 0 0 2px; font-size: 0.98rem; color: #fcd34d; font-family: ui-monospace, Menlo, Consolas, monospace; }
+    .item p { margin: 0 0 8px; font-size: 0.9rem; color: #cbd5e1; }
+    pre { margin: 0; background: #0f172a; padding: 10px; border-radius: 8px; overflow-x: auto; font-size: 0.82rem; }
+    code { font-family: ui-monospace, Menlo, Consolas, monospace; color: #e2e8f0; }
+    .empty { color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Rust Fundamentals Cheat Sheet</h1>
+    <p>Every basic on one page: tools, commands and the core language, each with a one-line explanation and a tiny example.<br>
+    <a href="./">Back to 100 Days of Rust</a> · <a href="https://github.com/arvenugopal/rust-100-days/blob/main/FUNDAMENTALS.md" target="_blank" rel="noopener">Longer notes in FUNDAMENTALS.md</a></p>
+  </header>
+  <main>
+    <input id="search" type="search" placeholder="Filter, e.g. borrow, HashMap, cargo test, ?" aria-label="Filter the cheat sheet" />
+    <nav id="toc"></nav>
+    <div id="sheet"></div>
+    <p id="none" class="empty" hidden>Nothing matches that filter.</p>
+  </main>
+  <script>
+const SHEET = [
+ ["Toolchain (rustup, rustc)", [
+  ["Install", "Installs rustup, rustc and cargo (Linux/macOS).", "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh"],
+  ["Update", "Move to the latest stable Rust.", "rustup update"],
+  ["Show toolchains", "Which versions are installed and active.", "rustup show"],
+  ["Add components", "Linter and formatter.", "rustup component add clippy rustfmt"],
+  ["Add a target", "Cross-compile, e.g. WebAssembly.", "rustup target add wasm32-unknown-unknown"],
+  ["Offline docs", "Standard library docs in the browser.", "rustup doc --std"],
+  ["Compile one file", "No Cargo needed; this repo's day folders use it.", "rustc --edition 2021 main.rs -o app && ./app"],
+  ["Test one file", "Builds the #[test] functions into a test runner.", "rustc --edition 2021 --test main.rs -o t && ./t"],
+  ["Explain an error", "Long explanation with examples.", "rustc --explain E0382"],
+ ]],
+ ["Cargo commands", [
+  ["New project", "Binary with src/main.rs and git.", "cargo new my_app"],
+  ["New library", "Library with src/lib.rs.", "cargo new --lib my_lib"],
+  ["Check", "Type-check only. Fastest feedback.", "cargo check"],
+  ["Build", "Debug build into target/debug.", "cargo build"],
+  ["Release build", "Optimised build into target/release.", "cargo build --release"],
+  ["Run", "Build and run; program args go after --.", "cargo run -- --port 8080"],
+  ["Run one package", "Pick a package in a workspace.", "cargo run -p day85_ai_agent"],
+  ["Test", "Unit, integration and doc tests.", "cargo test"],
+  ["Filter tests", "Only tests whose name contains the word.", "cargo test parse -- --nocapture"],
+  ["Format", "Format all code; --check for CI.", "cargo fmt"],
+  ["Lint", "Clippy; fail on any warning in CI.", "cargo clippy -- -D warnings"],
+  ["Docs", "Build and open HTML docs.", "cargo doc --open"],
+  ["Add dependency", "Edits Cargo.toml for you.", "cargo add serde_json\ncargo add tokio --features full\ncargo add --dev pretty_assertions"],
+  ["Remove dependency", "Takes it out of Cargo.toml.", "cargo remove serde_json"],
+  ["Update lock file", "Newest versions Cargo.toml allows.", "cargo update"],
+  ["Dependency tree", "See what pulls in what.", "cargo tree"],
+  ["Install a CLI tool", "Into ~/.cargo/bin.", "cargo install ripgrep"],
+  ["Clean", "Delete target/.", "cargo clean"],
+ ]],
+ ["Project layout", [
+  ["Cargo.toml", "Manifest: name, version, edition, dependencies.", "[package]\nname = \"my_app\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\nserde_json = \"1\""],
+  ["Cargo.lock", "Exact versions resolved. Commit it for binaries.", "# generated by cargo, don't edit"],
+  ["src/main.rs", "Entry point of a binary.", "fn main() { println!(\"hi\"); }"],
+  ["src/lib.rs", "Entry point of a library.", "pub fn add(a: i32, b: i32) -> i32 { a + b }"],
+  ["Modules in files", "mod net; loads src/net.rs.", "// src/main.rs\nmod net;\nuse net::parse;"],
+  ["Extra binaries", "Each file in src/bin is a program.", "cargo run --bin tool   # src/bin/tool.rs"],
+  ["tests/", "Integration tests, one crate per file.", "// tests/api.rs\nuse my_app::add;\n#[test] fn t() { assert_eq!(add(1, 2), 3); }"],
+  ["examples/", "Runnable examples.", "cargo run --example demo"],
+  ["Workspace", "Several packages, one target/ and lock file.", "[workspace]\nmembers = [\"projects/*\"]\nresolver = \"2\""],
+ ]],
+ ["Printing and comments", [
+  ["println!", "Print a line; {name} captures a variable.", "let port = 443;\nprintln!(\"listening on {port}\");"],
+  ["Debug print", "{:?} and pretty {:#?}; needs #[derive(Debug)].", "println!(\"{:?}\", (1, \"two\"));"],
+  ["Format specs", "Width, alignment, decimals, padding, hex, binary.", "println!(\"{:>8} {:.2} {:08.3} {:x} {:b}\", \"r\", 3.14159, 2.5, 255, 5);"],
+  ["eprintln!", "Print to stderr.", "eprintln!(\"error: {e}\");"],
+  ["format!", "Build a String instead of printing.", "let ep = format!(\"{host}:{port}\");"],
+  ["Comments", "Line, block, and doc comments.", "// line\n/* block */\n/// docs for the next item\n//! docs for this module"],
+ ]],
+ ["Variables", [
+  ["let", "Immutable by default.", "let x = 5;"],
+  ["let mut", "Allows the value to change.", "let mut count = 0;\ncount += 1;"],
+  ["Type annotation", "Write the type when inference can't or shouldn't decide.", "let total: u64 = 0;"],
+  ["Shadowing", "A new let with the same name; can change type.", "let n = \" 42 \";\nlet n: u32 = n.trim().parse().unwrap();"],
+  ["const", "Compile-time value, type required.", "const MAX_RETRIES: u32 = 3;"],
+  ["static", "One fixed location for the whole program.", "static APP: &str = \"noc-agent\";"],
+  ["Destructuring", "Unpack tuples, arrays and structs into names.", "let (host, port) = (\"db\", 5432);\nlet [a, b, c, d] = [10, 0, 0, 1];"],
+ ]],
+ ["Types", [
+  ["Integers", "i8..i128 signed, u8..u128 unsigned, isize/usize for sizes.", "let port: u16 = 443;\nlet big = 1_000_000u64;"],
+  ["Floats", "f64 by default; compare with a tolerance.", "let r = 0.75;\n(r - 0.75f64).abs() < 1e-9"],
+  ["bool", "true or false; conditions must be bool.", "let up = true;"],
+  ["char", "One Unicode scalar, 4 bytes, single quotes.", "let ok = '✓';"],
+  ["Tuple", "Fixed group of mixed types.", "let ep: (&str, u16) = (\"db\", 5432);\nep.0; ep.1;"],
+  ["Array", "Fixed length, one type.", "let ip: [u8; 4] = [10, 0, 0, 1];\nlet zeros = [0u8; 4];"],
+  ["Slice", "Borrowed view of part of an array or Vec.", "let first_two: &[u8] = &ip[..2];"],
+  ["Unit", "() means no value.", "fn log(msg: &str) { println!(\"{msg}\"); } // returns ()"],
+  ["Literals", "Separators, hex, octal, binary, suffixes.", "1_000  0xff  0o77  0b1010  5u8  2.5f32"],
+  ["as", "Numeric cast; can truncate.", "let b = 300u32 as u8; // 44"],
+  ["From / into", "Lossless conversion.", "let n = u64::from(7u8);\nlet s: String = \"abc\".into();"],
+  ["TryFrom", "Checked conversion that can fail.", "let x = u8::try_from(300u32); // Err"],
+  ["parse / to_string", "Text to number and back.", "let n: i32 = \"42\".parse().unwrap();\nlet t = n.to_string();"],
+  ["Overflow", "Say what you want instead of wrapping by accident.", "255u8.checked_add(1)     // None\n255u8.wrapping_add(1)    // 0\n255u8.saturating_add(1)  // 255"],
+  ["Type alias", "A shorter name for a type.", "type Result<T> = std::result::Result<T, String>;"],
+ ]],
+ ["Operators", [
+  ["Arithmetic", "Integer / truncates; % is remainder.", "7 / 2 == 3; 7 % 2 == 1; 7.0 / 2.0 == 3.5"],
+  ["Compound", "Needs a mut binding. No ++ or --.", "x += 1; x *= 2;"],
+  ["Comparison", "Same types on both sides.", "a == b  a != b  a < b  a >= b"],
+  ["Logical", "Short-circuit and, or, not.", "up && healthy || !maintenance"],
+  ["Bitwise", "And, or, xor, shifts.", "0b1100 & 0b1010; 1 << 8; mask >> 24"],
+  ["Ranges", "a..b excludes b, a..=b includes it.", "for i in 0..5 {}   // 0 to 4\n(1..=1023).contains(&port)"],
+  ["No ternary", "Use if as an expression.", "let s = if ok { \"up\" } else { \"down\" };"],
+  ["? operator", "Return early on Err or None.", "let n: u16 = text.parse()?;"],
+ ]],
+ ["Functions", [
+  ["Signature", "Parameter and return types are always written.", "fn add(a: i32, b: i32) -> i32 {\n    a + b\n}"],
+  ["Implicit return", "Last expression without ; is the value.", "fn double(x: u32) -> u32 { x * 2 }"],
+  ["Early return", "return leaves the function.", "if prefix > 32 { return 0; }"],
+  ["Several results", "Return a tuple.", "fn split(t: u64) -> (u64, u64) { (t / 60, t % 60) }"],
+  ["Block expression", "A block has a value.", "let y = { let x = 3; x * 2 }; // 6"],
+  ["Diverging", "! means it never returns.", "fn fail(msg: &str) -> ! { panic!(\"{msg}\") }"],
+ ]],
+ ["Control flow", [
+  ["if / else if / else", "First true branch wins.", "if rtt < 20 { \"good\" } else if rtt < 100 { \"fair\" } else { \"poor\" }"],
+  ["if as a value", "Both branches return the same type.", "let action = if rate > 0.01 { \"page\" } else { \"log\" };"],
+  ["loop", "Runs until break; break can return a value.", "let n = loop {\n    tries += 1;\n    if ok(tries) { break tries; }\n};"],
+  ["while", "Runs while the condition holds.", "while queue_len > 0 { queue_len -= 1; }"],
+  ["for", "Walk a range or iterator.", "for host in &hosts { println!(\"{host}\"); }"],
+  ["enumerate", "Index and item together.", "for (i, h) in hosts.iter().enumerate() {}"],
+  ["Labels", "Break or continue an outer loop.", "'outer: for r in 0..3 {\n    for s in 0..4 { if s == 2 { break 'outer; } }\n}"],
+  ["continue", "Skip to the next iteration.", "for l in lines { if l.is_empty() { continue; } }"],
+  ["match", "Exhaustive pattern matching.", "match port {\n    22 | 23 => \"shell\",\n    80 | 443 => \"web\",\n    1..=1023 => \"well-known\",\n    _ => \"other\",\n}"],
+  ["Match guard", "Extra condition on an arm.", "c if c >= 95 => \"page\","],
+  ["Binding @", "Name the matched value.", "p @ 1..=1023 => format!(\"well-known {p}\"),"],
+  ["if let", "Match one pattern.", "if let Some(p) = port { println!(\"{p}\"); }"],
+  ["while let", "Loop while a pattern matches.", "while let Some(job) = stack.pop() { run(job); }"],
+  ["let else", "Bind or leave early.", "let Some(p) = port else { return; };"],
+ ]],
+ ["Ownership and borrowing", [
+  ["Owner", "One owner per value; dropped when it goes out of scope.", "{\n    let s = String::from(\"tmp\");\n} // s freed here"],
+  ["Move", "Assigning a heap value moves it.", "let a = String::from(\"x\");\nlet b = a; // a no longer usable"],
+  ["Copy", "Numbers, bool, char are copied.", "let n = 5; let m = n; // both valid"],
+  ["clone", "Explicit deep copy.", "let c = b.clone();"],
+  ["&T borrow", "Read without taking ownership.", "fn len(s: &str) -> usize { s.len() }\nlen(&name);"],
+  ["&mut T borrow", "Change without taking ownership.", "fn bump(n: &mut u32) { *n += 1; }\nbump(&mut count);"],
+  ["The rule", "One &mut or many &, never both at once.", "let r1 = &v; let r2 = &v;   // ok\n// let w = &mut v;  // error while r1/r2 are used"],
+  ["Dereference", "* reaches the value behind a reference.", "*counter += 1;"],
+  ["Lifetimes", "Tie a returned reference to its inputs.", "fn longer<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.len() >= b.len() { a } else { b }\n}"],
+  ["Struct with a reference", "Needs a lifetime parameter.", "struct Parser<'a> { input: &'a str }"],
+  ["'static", "Lives for the whole program.", "let s: &'static str = \"literal\";"],
+ ]],
+ ["Strings", [
+  ["String vs &str", "String owns growable text; &str borrows it.", "let owned = String::from(\"hi\");\nlet view: &str = &owned;"],
+  ["Build", "push, push_str, format!, +.", "let mut s = String::new();\ns.push_str(\"ip \"); s.push('a');"],
+  ["Slice by bytes", "Must land on a char boundary.", "let first = &s[0..4];"],
+  ["Split", "split, split_whitespace, split_once, lines.", "let (k, v) = \"mtu=9000\".split_once('=').unwrap();"],
+  ["Search", "contains, starts_with, find.", "log.contains(\"ERROR\"); name.starts_with(\"eth\");"],
+  ["Clean", "trim, to_lowercase, replace.", "\"  Core-SW1. \".trim().to_lowercase()"],
+  ["Characters", "len is bytes; chars counts characters.", "\"வணக்கம்\".len()            // 21\n\"வணக்கம்\".chars().count() // 7"],
+ ]],
+ ["Structs and methods", [
+  ["struct", "Named fields.", "struct Server { name: String, port: u16 }"],
+  ["Create", "Field init shorthand when names match.", "let s = Server { name, port: 443 };"],
+  ["Update syntax", "Copy the remaining fields.", "let t = Server { port: 8443, ..s.clone() };"],
+  ["impl", "Methods and associated functions.", "impl Server {\n    fn new(name: &str) -> Self { Self { name: name.into(), port: 443 } }\n    fn url(&self) -> String { format!(\"https://{}:{}\", self.name, self.port) }\n    fn set_port(&mut self, p: u16) { self.port = p; }\n}"],
+  ["self forms", "&self reads, &mut self changes, self consumes.", "fn into_report(self) -> String { self.name }"],
+  ["Associated fn", "No self; called with ::.", "let s = Server::new(\"web\");"],
+  ["Associated const", "A constant on a type.", "impl Timeout { const DEFAULT: u64 = 30_000; }"],
+  ["Tuple struct", "Newtype to stop mix-ups.", "struct Port(u16);\nlet p = Port(22); p.0;"],
+  ["Unit struct", "No fields; a marker.", "struct DryRun;"],
+ ]],
+ ["Enums and Option", [
+  ["enum", "Exactly one of several variants.", "enum Proto { Tcp, Udp, Icmp }"],
+  ["Data in variants", "None, tuple-style or named fields.", "enum Event {\n    LinkUp { iface: String },\n    Latency(u32),\n    Heartbeat,\n}"],
+  ["Option<T>", "Some(value) or None; Rust has no null.", "let port: Option<u16> = Some(443);"],
+  ["unwrap_or", "Fallback value.", "let p = port.unwrap_or(80);"],
+  ["map / and_then", "Transform the value inside.", "port.map(|p| p + 1);\ntext.parse::<u16>().ok().and_then(|p| if p > 0 { Some(p) } else { None })"],
+  ["ok_or", "Option to Result.", "map.get(\"k\").ok_or(\"missing key\")?"],
+  ["matches!", "true if a value fits a pattern.", "matches!(state, State::Up | State::Ready)"],
+ ]],
+ ["Error handling", [
+  ["Result<T, E>", "Ok(value) or Err(error).", "fn parse_port(s: &str) -> Result<u16, std::num::ParseIntError> {\n    s.trim().parse()\n}"],
+  ["?", "Return the error to the caller.", "let n: u16 = s.parse()?;"],
+  ["match on Result", "Handle both cases.", "match parse_port(\"80\") {\n    Ok(p) => println!(\"{p}\"),\n    Err(e) => eprintln!(\"{e}\"),\n}"],
+  ["map_err", "Convert the error type.", "v.parse().map_err(|_| ConfigError::BadPort(v.into()))"],
+  ["Custom error enum", "One type for all your failures.", "#[derive(Debug)]\nenum ConfigError { Missing(String), BadPort(String) }"],
+  ["unwrap / expect", "Panic on Err. Tests and quick tools only.", "let cfg = load().expect(\"config must load\");"],
+  ["panic!", "For bugs, not expected failures.", "panic!(\"invariant broken: {x}\");"],
+  ["main with ?", "Return Result from main.", "fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let n: u16 = \"80\".parse()?;\n    Ok(())\n}"],
+  ["Crates", "anyhow for apps, thiserror for libraries.", "cargo add anyhow thiserror"],
+ ]],
+ ["Collections", [
+  ["Vec<T>", "Growable list.", "let mut v = vec![3, 1, 2];\nv.push(4); v.sort(); v.len();"],
+  ["Safe access", "get returns Option; [i] panics out of range.", "v.get(10) // None\nv.first(); v.last();"],
+  ["Remove", "pop, remove, retain, dedup.", "v.pop(); v.retain(|&x| x > 1);"],
+  ["HashMap<K, V>", "Key-value map.", "use std::collections::HashMap;\nlet mut m = HashMap::new();\nm.insert(\"web\", 443);"],
+  ["entry API", "Insert or update in one step.", "*hits.entry(host).or_insert(0) += 1;"],
+  ["HashSet<T>", "Unique values.", "let mut seen = HashSet::new();\nseen.insert(\"10.0.0.1\"); // false if present"],
+  ["Others", "Sorted map, queue, priority queue.", "BTreeMap, VecDeque, BinaryHeap"],
+ ]],
+ ["Iterators and closures", [
+  ["iter / iter_mut / into_iter", "Borrow, borrow mutably, or take ownership.", "for x in v.iter() {}\nfor x in v.iter_mut() { *x += 1; }\nfor x in v {} // v moved"],
+  ["map / filter / collect", "Transform, keep some, gather.", "let slow: Vec<u32> = rtts.iter().copied().filter(|&ms| ms > 40).collect();"],
+  ["sum / max / min / count", "Reduce to one value.", "let total: u32 = rtts.iter().sum();"],
+  ["any / all / find / position", "Search.", "rtts.iter().any(|&ms| ms > 100);\nrtts.iter().position(|&ms| ms > 100);"],
+  ["fold", "Accumulate with a starting value.", "let bytes = sizes.iter().fold(0u64, |acc, &s| acc + s as u64);"],
+  ["zip / chain / take / skip", "Combine and slice iterators.", "names.iter().zip(ports.iter()).take(3)"],
+  ["Lazy", "Nothing runs until something consumes it.", "let it = v.iter().map(expensive); // no work yet"],
+  ["Closure", "Anonymous function that captures its surroundings.", "let limit = 40;\nlet is_slow = |ms: u32| ms > limit;"],
+  ["move closure", "Takes ownership of captured values.", "thread::spawn(move || println!(\"{name}\"));"],
+  ["Fn traits", "Fn reads, FnMut changes, FnOnce consumes.", "fn apply<F: Fn(u32) -> u32>(f: F, x: u32) -> u32 { f(x) }"],
+ ]],
+ ["Traits and generics", [
+  ["trait", "Shared behaviour, like an interface.", "trait Tool {\n    fn name(&self) -> &str;\n    fn run(&self, input: &str) -> String;\n}"],
+  ["impl Trait for Type", "Implement it.", "impl Tool for Echo {\n    fn name(&self) -> &str { \"echo\" }\n    fn run(&self, i: &str) -> String { i.into() }\n}"],
+  ["Default method", "Body in the trait itself.", "fn describe(&self) -> String { format!(\"tool {}\", self.name()) }"],
+  ["derive", "Generate common traits.", "#[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]"],
+  ["Display", "Enables {} formatting.", "impl fmt::Display for Port {\n    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { write!(f, \":{}\", self.0) }\n}"],
+  ["Generic function", "Works for any type meeting the bounds.", "fn largest<T: PartialOrd + Copy>(xs: &[T]) -> T { /* ... */ }"],
+  ["where clause", "Bounds written separately.", "fn show<T>(x: T) where T: std::fmt::Debug { println!(\"{x:?}\"); }"],
+  ["Generic struct", "Type parameter on a struct.", "struct Pair<T> { a: T, b: T }"],
+  ["impl Trait", "Accept or return 'some type that implements it'.", "fn names() -> impl Iterator<Item = String> { vec![].into_iter() }"],
+  ["dyn Trait", "Runtime choice of type behind a pointer.", "let tools: Vec<Box<dyn Tool>> = vec![Box::new(Echo)];"],
+ ]],
+ ["Modules and crates", [
+  ["mod", "Group code; private by default.", "mod net {\n    pub fn parse() {}\n    fn helper() {}\n}"],
+  ["pub", "Make an item visible outside its module.", "pub struct Endpoint { pub host: String }"],
+  ["use", "Bring a path into scope.", "use std::collections::HashMap;\nuse net::{parse, Endpoint};"],
+  ["Paths", "crate:: from the root, super:: parent, self:: here.", "crate::net::parse(); super::helper();"],
+  ["File modules", "mod config; loads src/config.rs.", "mod config;"],
+  ["External crates", "Add with cargo add, then use by name.", "use serde_json::json;"],
+  ["pub(crate)", "Visible anywhere in this crate only.", "pub(crate) fn internal() {}"],
+ ]],
+ ["Macros", [
+  ["vec!", "Create a Vec.", "let v = vec![1, 2, 3];"],
+  ["format! / write!", "Build text / write text into a String or writer.", "use std::fmt::Write;\nwriteln!(out, \"{line}\").unwrap();"],
+  ["assert! family", "Checks in tests and code.", "assert!(ok); assert_eq!(a, b); assert_ne!(a, c);"],
+  ["dbg!", "Print expression, file and line; returns the value.", "let y = dbg!(x * 2);"],
+  ["todo! / unreachable!", "Placeholders that panic if reached.", "fn later() -> u32 { todo!() }"],
+  ["include_str! / env!", "Embed a file / read a build-time variable.", "const V: &str = env!(\"CARGO_PKG_VERSION\");"],
+  ["macro_rules!", "Write your own.", "macro_rules! sq { ($x:expr) => { $x * $x }; }"],
+ ]],
+ ["Attributes", [
+  ["#[derive(...)]", "Generate trait impls.", "#[derive(Debug, Clone)]"],
+  ["#[test]", "Mark a test.", "#[test]\nfn adds() { assert_eq!(2 + 2, 4); }"],
+  ["#[cfg(test)]", "Compile only when testing.", "#[cfg(test)]\nmod tests { use super::*; }"],
+  ["#[cfg(...)]", "Conditional compilation.", "#[cfg(target_os = \"linux\")]"],
+  ["#[allow] / #[deny]", "Control lints.", "#[allow(dead_code)]"],
+  ["#[must_use]", "Warn when a result is ignored.", "#[must_use]\nfn validate() -> bool { true }"],
+  ["#[should_panic]", "Test passes only if it panics.", "#[test]\n#[should_panic(expected = \"zero\")]\nfn p() { panic!(\"divide by zero\"); }"],
+  ["Crate-level", "#![...] applies to the whole file or crate.", "#![forbid(unsafe_code)]"],
+ ]],
+ ["Testing", [
+  ["Unit test module", "Lives next to the code.", "#[cfg(test)]\nmod tests {\n    use super::*;\n    #[test]\n    fn works() { assert_eq!(add(2, 3), 5); }\n}"],
+  ["Custom message", "Extra text when an assert fails.", "assert!(x > 0, \"x was {x}\");"],
+  ["Result in tests", "Use ? inside a test.", "#[test]\nfn parses() -> Result<(), String> { Ok(()) }"],
+  ["Ignore", "Skip slow tests unless asked.", "#[test] #[ignore] fn slow() {}\n// cargo test -- --ignored"],
+  ["Doc tests", "Code in /// examples is compiled and run.", "/// ```\n/// assert_eq!(my_lib::add(1, 1), 2);\n/// ```"],
+ ]],
+ ["Smart pointers", [
+  ["Box<T>", "Heap allocation; recursive types; trait objects.", "let b: Box<dyn Fn(u32) -> u32> = Box::new(|x| x + 1);"],
+  ["Rc<T>", "Shared ownership on one thread.", "let a = Rc::new(cfg);\nlet b = Rc::clone(&a); // count 2"],
+  ["RefCell<T>", "Mutate through a shared reference, checked at runtime.", "let log = RefCell::new(Vec::new());\nlog.borrow_mut().push(\"event\");"],
+  ["Arc<T>", "Shared ownership across threads.", "let shared = Arc::new(data);"],
+  ["Mutex<T>", "One thread at a time may change the data.", "let m = Mutex::new(0);\n*m.lock().unwrap() += 1;"],
+  ["RwLock<T>", "Many readers or one writer.", "let r = lock.read().unwrap();"],
+ ]],
+ ["Concurrency and async", [
+  ["thread::spawn", "Run a closure on a new OS thread.", "let h = thread::spawn(move || work());\nh.join().unwrap();"],
+  ["Arc + Mutex", "Share mutable state between threads.", "let c = Arc::clone(&counter);\nthread::spawn(move || *c.lock().unwrap() += 1);"],
+  ["Channels", "Send messages between threads.", "let (tx, rx) = mpsc::channel();\nthread::spawn(move || tx.send(\"done\").unwrap());\nrx.recv().unwrap();"],
+  ["async fn", "Returns a future that runs when awaited.", "async fn fetch(id: u32) -> String { format!(\"r{id}\") }"],
+  ["await", "Wait for a future without blocking the thread.", "let r = fetch(1).await;"],
+  ["tokio runtime", "Drives async code.", "#[tokio::main]\nasync fn main() {\n    let (a, b) = tokio::join!(fetch(1), fetch(2));\n}"],
+  ["When to use which", "Async for many network calls; threads for CPU work.", "tokio::spawn(io_task); std::thread::spawn(cpu_task);"],
+ ]],
+ ["Coming from Python", [
+  ["pip install", "Add a dependency.", "cargo add reqwest"],
+  ["python app.py / pytest", "Run / test.", "cargo run\ncargo test"],
+  ["black / ruff", "Format / lint.", "cargo fmt\ncargo clippy"],
+  ["None / try-except", "Option and Result with ?.", "let v = map.get(\"k\").ok_or(\"missing\")?;"],
+  ["list / dict / set", "Vec / HashMap / HashSet.", "let v: Vec<i32> = Vec::new();"],
+  ["class", "struct + impl, traits for interfaces.", "struct Agent { name: String }\nimpl Agent { fn run(&self) {} }"],
+  ["List comprehension", "Iterator chain.", "xs.iter().filter(|&&x| x > 0).map(|x| x * 2).collect::<Vec<_>>()"],
+  ["f-strings", "format! with captured names.", "format!(\"{name}:{port}\")"],
+  ["with open(...)", "Files close when dropped.", "let text = std::fs::read_to_string(\"cfg.toml\")?;"],
+  ["json.loads", "serde_json.", "let v: serde_json::Value = serde_json::from_str(s)?;"],
+ ]],
+];
+
+    const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const toc = document.getElementById('toc');
+    const sheet = document.getElementById('sheet');
+    for (const [title, items] of SHEET) {
+      const link = document.createElement('a');
+      link.href = '#' + slug(title);
+      link.textContent = title;
+      toc.appendChild(link);
+      const sec = document.createElement('section');
+      sec.id = slug(title);
+      const h2 = document.createElement('h2');
+      h2.textContent = title;
+      sec.appendChild(h2);
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+      for (const [name, desc, code] of items) {
+        const card = document.createElement('div');
+        card.className = 'item';
+        card.dataset.text = (title + ' ' + name + ' ' + desc + ' ' + code).toLowerCase();
+        const h3 = document.createElement('h3'); h3.textContent = name;
+        const p = document.createElement('p'); p.textContent = desc;
+        const pre = document.createElement('pre'); const c = document.createElement('code');
+        c.textContent = code; pre.appendChild(c);
+        card.append(h3, p, pre);
+        grid.appendChild(card);
+      }
+      sec.appendChild(grid);
+      sheet.appendChild(sec);
+    }
+    document.getElementById('search').addEventListener('input', e => {
+      const q = e.target.value.trim().toLowerCase();
+      let shown = 0;
+      document.querySelectorAll('section').forEach(sec => {
+        let any = false;
+        sec.querySelectorAll('.item').forEach(card => {
+          const hit = !q || card.dataset.text.includes(q);
+          card.hidden = !hit;
+          if (hit) { any = true; shown++; }
+        });
+        sec.hidden = !any;
+      });
+      document.getElementById('none').hidden = shown > 0;
+    });
+  </script>
+</body>
+</html>

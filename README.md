@@ -21,6 +21,7 @@ Give learners a clear, hands-on daily path with runnable Cargo projects and test
 | **81–90** | **AI Agents** | Tool-calling agent loop, step/budget guards ([`day85_ai_agent`](projects/day85_ai_agent)) |
 | **91–95** | **MCP Servers** | JSON-RPC 2.0 over stdio ([`day92_mcp_server`](projects/day92_mcp_server)) |
 | **96–100** | **RAG Projects** | Chunking, vector similarity, grounded Q&A ([`day100_rag_assistant`](projects/day100_rag_assistant)) |
+| **Post-100** | **4 Agentic Capstones** | AI Agent, MCP Server, RAG Assistant, and Multi-Agent Orchestrator ([`day104_multi_agent_orchestrator`](projects/day104_multi_agent_orchestrator)) |
 
 See [CURRICULUM.md](CURRICULUM.md) for the full 100-day exercise list.
 

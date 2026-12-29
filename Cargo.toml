@@ -3,5 +3,6 @@ members = [
   "projects/day85_ai_agent",
   "projects/day92_mcp_server",
   "projects/day100_rag_assistant",
+  "projects/day104_multi_agent_orchestrator",
 ]
 resolver = "2"

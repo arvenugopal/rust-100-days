@@ -1,21 +1,27 @@
 # Day 090: Top-K Retrieval
 
-## 1. Theory & Explanation
-**Top-K Retrieval** is a core building block in Rust. Understanding how Rust enforces safety, types, and zero-cost abstractions here prepares you for building reliable systems, AI agents, MCP servers, and RAG pipelines.
+**Goal:** return the k best-matching chunks for a question, with a minimum score, stable ordering and no flood of near-duplicates from one document.
 
-## 2. Practical Exercise (`main.rs`)
-Open `main.rs` in this folder, review `solve(input)` and `tests::test_day_090`, and experiment by modifying the logic and assertions.
+## Theory
+- **Top-k retrieval** scores every chunk against the question and keeps the best `k`. With overlapping chunks, `k` is usually 3 to 10.
+- Sort by score, highest first, and break ties by a fixed key (the chunk number), so the same question always gives the same order. Flaky ordering makes tests and evaluations useless.
+- Apply a **minimum score**. Returning the "best" of a set of poor matches leads the model to answer from irrelevant text; better to return nothing and let the caller say "I don't know".
+- With many chunks, a **min-heap** of size `k` (`BinaryHeap` with `Reverse`) finds the top `k` without sorting everything.
+- Overlapping chunks from one document often fill every slot with the same passage. Limiting results **per document** gives the model a wider view.
+- Real systems keep the vectors in an index (a vector database, or a search engine with BM25) so they don't score every chunk on each query; the ranking rules stay the same.
 
-## 3. Steps to Run on Your Laptop
-1. Open your terminal and navigate to this day's folder:
-   ```bash
-   cd days/day090
-   ```
-2. Run the unit test:
-   ```bash
-   rustc --edition 2021 --test main.rs -o /tmp/day090_test && /tmp/day090_test
-   ```
-3. Compile and run the program:
-   ```bash
-   rustc --edition 2021 main.rs -o /tmp/day090 && /tmp/day090
-   ```
+## Code in `main.rs`
+- The text pipeline, TF-IDF and cosine come from Days 87 to 89; `Index::build` chunks the help pages and stores one vector per chunk.
+- `top_k` keeps the best `k` hits above `min_score`, using a `BinaryHeap` of `Reverse` scores.
+- `Score` wraps an `f64` so it can be ordered in the heap.
+- `main` runs three questions, including one that nothing matches.
+
+## Exercise
+Write `top_k_per_doc(index, query, k, min_score, per_doc)` that skips a hit once its document already has `per_doc` results. Test that with `per_doc = 1` all results come from different documents.
+
+## Run it
+```bash
+cd days/day090
+rustc --edition 2021 --test main.rs -o /tmp/day090_test && /tmp/day090_test
+rustc --edition 2021 main.rs -o /tmp/day090 && /tmp/day090
+```

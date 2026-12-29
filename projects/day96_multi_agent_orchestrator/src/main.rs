@@ -30,7 +30,10 @@ mod tests {
 
     #[test]
     fn requires_human_approval_when_unapproved() {
-        assert_eq!(run_orchestrator(true, false, true), WorkflowState::NeedsApproval);
+        assert_eq!(
+            run_orchestrator(true, false, true),
+            WorkflowState::NeedsApproval
+        );
     }
 
     #[test]

@@ -6,59 +6,88 @@
   <title>100 Days of Rust — Basics to AI Agents, MCP & RAG</title>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
-    header { background: linear-gradient(135deg, #ea580c, #dc2626); padding: 48px 20px; text-align: center; color: #fff; }
+    header { background: linear-gradient(135deg, #ea580c, #dc2626); padding: 40px 20px; text-align: center; color: #fff; }
     header h1 { margin: 0 0 8px; font-size: 2.2rem; }
-    main { max-width: 920px; margin: 32px auto; padding: 0 16px; }
+    main { max-width: 980px; margin: 32px auto; padding: 0 16px; }
     .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
     h2 { color: #fb923c; margin-top: 0; }
     a { color: #38bdf8; text-decoration: none; }
     a:hover { text-decoration: underline; }
     code { background: #0f172a; padding: 2px 6px; border-radius: 6px; color: #fcd34d; }
     pre { background: #0f172a; padding: 14px; border-radius: 8px; overflow-x: auto; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-    .pill { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab { background: #0f172a; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; padding: 8px 14px; cursor: pointer; font-weight: 600; }
+    .tab.active { background: #ea580c; border-color: #ea580c; color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+    .day-card { display: block; background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; color: #e2e8f0; }
+    .day-card:hover { border-color: #fb923c; text-decoration: none; }
+    .day-num { color: #fb923c; font-weight: 700; font-size: 0.9rem; }
   </style>
 </head>
 <body>
   <header>
     <h1>100 Days of Rust</h1>
-    <p>From Variables &amp; Ownership to AI Agents, MCP Servers, and RAG in Rust</p>
+    <p>Click any Day (1–100) or Capstone Project to open its Theory, Exercise &amp; Code</p>
   </header>
   <main>
     <div class="card">
-      <h2>1. Course Structure</h2>
-      <div class="grid">
-        <div class="pill"><strong>Days 1–20</strong><br/>Variables, Loops, Ownership, Structs, Enums</div>
-        <div class="pill"><strong>Days 21–40</strong><br/>Result/Option, Vec, HashMap, Traits, Tests</div>
-        <div class="pill"><strong>Days 41–80</strong><br/>Threads, JSON, Async, APIs, Retries</div>
-        <div class="pill"><strong>Days 81–100</strong><br/>AI Agents, MCP, RAG, Approval Gates</div>
+      <h2>1. Interactive 100-Day Curriculum</h2>
+      <div class="tabs">
+        <button class="tab active" onclick="showRange(1, 20, this)">Days 1–20: Basics</button>
+        <button class="tab" onclick="showRange(21, 40, this)">Days 21–40: Core Rust</button>
+        <button class="tab" onclick="showRange(41, 80, this)">Days 41–80: Production</button>
+        <button class="tab" onclick="showRange(81, 100, this)">Days 81–100: AI &amp; Agents</button>
       </div>
+      <div id="days-grid" class="grid"></div>
     </div>
+
     <div class="card">
       <h2>2. Theory &amp; Flow</h2>
-      <p>Start with <a href="https://github.com/arvenugopal/rust-100-days/blob/main/FUNDAMENTALS.md">FUNDAMENTALS.md</a> and <a href="https://github.com/arvenugopal/rust-100-days/blob/main/docs/LEARNING_GUIDE.md">LEARNING_GUIDE.md</a>.</p>
+      <p>Read <a href="https://github.com/arvenugopal/rust-100-days/blob/main/FUNDAMENTALS.md" target="_blank">FUNDAMENTALS.md</a> and <a href="https://github.com/arvenugopal/rust-100-days/blob/main/docs/LEARNING_GUIDE.md" target="_blank">LEARNING_GUIDE.md</a>.</p>
       <pre>Fundamentals (Variables, Loops, Ownership)
   └─► Safe Data &amp; Errors (Structs, Enums, Result, Traits)
         └─► Async, JSON &amp; I/O (Serde, Channels, HTTP)
               └─► AI Building Blocks (Tools, MCP, RAG)
                     └─► 4 Agentic Capstones</pre>
     </div>
+
     <div class="card">
-      <h2>3. Run Any Day on Your Laptop</h2>
-      <pre>cd days/day001
-rustc --test main.rs -o /tmp/day001_test &amp;&amp; /tmp/day001_test
-rustc main.rs -o /tmp/day001 &amp;&amp; /tmp/day001</pre>
-    </div>
-    <div class="card">
-      <h2>4. 4 Agentic Capstone Projects</h2>
-      <ul>
-        <li><code>projects/day85_ai_agent</code> — Tool-calling AI Agent with step &amp; tool guards</li>
-        <li><code>projects/day92_mcp_server</code> — JSON-RPC 2.0 stdio MCP Server</li>
-        <li><code>projects/day100_rag_assistant</code> — Document chunk retrieval &amp; grounded Q&amp;A</li>
-        <li><code>projects/day104_multi_agent_orchestrator</code> — Planner → Executor → Reviewer with human approval</li>
-      </ul>
-      <p>Run all 4: <code>cargo test --workspace</code></p>
+      <h2>3. 4 Agentic Capstone Projects (Click to Open)</h2>
+      <div class="grid">
+        <a class="day-card" href="https://github.com/arvenugopal/rust-100-days/tree/main/projects/day85_ai_agent" target="_blank">
+          <div class="day-num">Capstone 1</div>Tool-Calling AI Agent
+        </a>
+        <a class="day-card" href="https://github.com/arvenugopal/rust-100-days/tree/main/projects/day92_mcp_server" target="_blank">
+          <div class="day-num">Capstone 2</div>JSON-RPC 2.0 MCP Server
+        </a>
+        <a class="day-card" href="https://github.com/arvenugopal/rust-100-days/tree/main/projects/day100_rag_assistant" target="_blank">
+          <div class="day-num">Capstone 3</div>RAG Knowledge Assistant
+        </a>
+        <a class="day-card" href="https://github.com/arvenugopal/rust-100-days/tree/main/projects/day104_multi_agent_orchestrator" target="_blank">
+          <div class="day-num">Capstone 4</div>Multi-Agent Orchestrator
+        </a>
+      </div>
     </div>
   </main>
+
+  <script>
+    const base = "https://github.com/arvenugopal/rust-100-days/tree/main/days";
+    function showRange(start, end, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const grid = document.getElementById('days-grid');
+      grid.innerHTML = '';
+      for (let i = start; i <= end; i++) {
+        const pad = String(i).padStart(3, '0');
+        const a = document.createElement('a');
+        a.className = 'day-card';
+        a.href = `${base}/day${pad}`;
+        a.target = '_blank';
+        a.innerHTML = `<div class="day-num">Day ${pad}</div>Open Theory &amp; Exercise →`;
+        grid.appendChild(a);
+      }
+    }
+    showRange(1, 20, document.querySelector('.tab'));
+  </script>
 </body>
 </html>

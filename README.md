@@ -26,7 +26,7 @@ One topic a day, each with short theory, an exercise, and working code with test
 | **86–92** | **RAG** | Chunking, stopwords, term frequency, cosine scoring, top-k, grounded prompts, citations |
 | **93–100** | **Multi-Agent & Ops** | Planner, executor, reviewer, approval gate, rollback, evals, metrics, review |
 
-Status: days 1–60 have full lessons. Days 61–100 are being written now; until then their folders hold placeholders.
+Status: days 1–70 have full lessons. Days 71–100 are being written now; until then their folders hold placeholders.
 
 ## The 4 capstones
 

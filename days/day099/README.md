@@ -1,10 +1,21 @@
 # Day 099: Observability Metrics
 
-## Goal
-Practice **Observability Metrics** by completing and running the exercise and unit test in `main.rs`.
+## 1. Theory & Explanation
+**Observability Metrics** is a core building block in Rust. Understanding how Rust enforces safety, types, and zero-cost abstractions here prepares you for building reliable systems, AI agents, MCP servers, and RAG pipelines.
 
-## Run & Test
-```bash
-rustc --test main.rs -o /tmp/day099_test && /tmp/day099_test
-rustc main.rs -o /tmp/day099 && /tmp/day099
-```
+## 2. Practical Exercise (`main.rs`)
+Open `main.rs` in this folder, review `solve(input)` and `tests::test_day_099`, and experiment by modifying the logic and assertions.
+
+## 3. Steps to Run on Your Laptop
+1. Open your terminal and navigate to this day's folder:
+   ```bash
+   cd days/day099
+   ```
+2. Run the unit test:
+   ```bash
+   rustc --test main.rs -o /tmp/day099_test && /tmp/day099_test
+   ```
+3. Compile and run the program:
+   ```bash
+   rustc main.rs -o /tmp/day099 && /tmp/day099
+   ```

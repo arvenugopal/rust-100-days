@@ -1,10 +1,21 @@
 # Day 086: Document Chunking
 
-## Goal
-Practice **Document Chunking** by completing and running the exercise and unit test in `main.rs`.
+## 1. Theory & Explanation
+**Document Chunking** is a core building block in Rust. Understanding how Rust enforces safety, types, and zero-cost abstractions here prepares you for building reliable systems, AI agents, MCP servers, and RAG pipelines.
 
-## Run & Test
-```bash
-rustc --test main.rs -o /tmp/day086_test && /tmp/day086_test
-rustc main.rs -o /tmp/day086 && /tmp/day086
-```
+## 2. Practical Exercise (`main.rs`)
+Open `main.rs` in this folder, review `solve(input)` and `tests::test_day_086`, and experiment by modifying the logic and assertions.
+
+## 3. Steps to Run on Your Laptop
+1. Open your terminal and navigate to this day's folder:
+   ```bash
+   cd days/day086
+   ```
+2. Run the unit test:
+   ```bash
+   rustc --test main.rs -o /tmp/day086_test && /tmp/day086_test
+   ```
+3. Compile and run the program:
+   ```bash
+   rustc main.rs -o /tmp/day086 && /tmp/day086
+   ```

@@ -49,11 +49,11 @@ fn main() {
     println!("{:?}", largest::<u8>(&[])); // turbofish names T explicitly
     println!("{}", clamp(95, 0, 80));
     println!("{}", clamp("m", "a", "k"));
-    println!("{:?}", zip_pairs(&["ssh", "https"], &[22, 443]));
-    println!("{}", count_where(&[12, 48, 7, 130], |&ms| ms > 40));
+    println!("{:?}", zip_pairs(&["Asha", "Ravi"], &[72, 91]));
+    println!("{}", count_where(&[12, 48, 7, 130], |&n| n > 40));
     println!(
         "{}",
-        count_where(&["eth0", "bond0", "eth1"], |s| s.starts_with("eth"))
+        count_where(&["main.rs", "notes.txt", "lib.rs"], |s| s.ends_with(".rs"))
     );
 }
 

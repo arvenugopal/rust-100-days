@@ -11,7 +11,7 @@
 
 ## Code in `main.rs`
 - `Timeout` has a private `millis` field, `from_millis`, `from_secs`, `from_mins` and a `DEFAULT` constant.
-- `HealthCheck::new` sets defaults; `HealthCheck::aggressive` reuses `new` and overrides two fields with struct update syntax.
+- `Reminder::new` sets defaults; `Reminder::urgent` reuses `new` and overrides two fields with struct update syntax.
 
 ## Exercise
 Write `Timeout::from_secs` and `Timeout::from_mins` on top of `from_millis`, so `Timeout::from_mins(1) == Timeout::from_secs(60)`.

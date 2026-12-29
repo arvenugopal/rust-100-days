@@ -3,20 +3,20 @@
 **Goal:** name items by path and bring them into scope cleanly.
 
 ## Theory
-- A **path** names an item: `std::collections::HashMap`, `crate::config::DEFAULT_PORT`, `super::helper`.
+- A **path** names an item: `std::collections::HashMap`, `crate::config::DEFAULT_PAGE_SIZE`, `super::helper`.
   - `crate::` starts at the root of this crate,
   - `super::` goes up one module,
   - `self::` is the current module.
 - `use` brings a path into scope: `use std::collections::HashMap;`.
 - Group imports: `use std::collections::{BTreeMap, HashMap};`. Rename: `use std::io::Result as IoResult;`.
 - `use std::fmt::Write as _;` imports a trait only so its methods (`write!` on a String) work, without taking up the name.
-- `pub use` **re-exports**: callers can write `config::port` even though it lives in `config::parse`.
+- `pub use` **re-exports**: callers can write `config::page_size` even though it lives in `config::parse`.
 - Convention: import types by name (`HashMap`), but call functions through their module (`fs::read_to_string`), so readers see where they come from.
 
 ## Code in `main.rs`
-- `config::parse::port` and `port_via_crate_path` reach the same constant two ways.
-- `pub use parse::port;` re-exports a function one level up.
-- `services_by_team` uses `BTreeMap` for sorted output.
+- `config::parse::page_size` and `page_size_via_crate_path` reach the same constant two ways.
+- `pub use parse::page_size;` re-exports a function one level up.
+- `books_by_author` uses `BTreeMap` for sorted output.
 - `render` uses `writeln!` into a `String`, which needs the `fmt::Write` trait in scope.
 
 ## Exercise

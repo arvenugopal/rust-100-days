@@ -53,22 +53,22 @@ pub fn pipeline() -> Vec<Step> {
 }
 
 fn main() {
-    let rtts = [12, 48, 7, 130, 22];
-    let slow = over(40);
-    println!("slow: {:?}", filter_by(&rtts, &slow));
-    println!("even: {:?}", filter_by(&rtts, |x| x % 2 == 0));
+    let numbers = [12, 48, 7, 130, 22];
+    let big = over(40);
+    println!("over 40: {:?}", filter_by(&numbers, &big));
+    println!("even: {:?}", filter_by(&numbers, |x| x % 2 == 0));
 
     let mut total = 0;
-    apply_each(&rtts, |x| total += x); // FnMut borrows `total` mutably
+    apply_each(&numbers, |x| total += x); // FnMut borrows `total` mutably
     println!("total {total}");
 
-    let report = String::from("all links up");
+    let report = String::from("all tasks done");
     println!("{}", finish(move || report)); // FnOnce: `report` moves into the closure and out
 
     let mut allow = limiter(2);
     println!("{} {} {}", allow(), allow(), allow());
 
-    let mut name = String::from("  Core Switch 01 ");
+    let mut name = String::from("  Hello Rust World ");
     for (step, f) in pipeline() {
         name = f(&name);
         println!("{step}: {name:?}");

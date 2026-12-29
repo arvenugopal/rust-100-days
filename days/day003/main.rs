@@ -2,29 +2,30 @@
 // `const` is a compile-time value with an explicit type, written in UPPER_SNAKE_CASE.
 // Shadowing re-declares a name with `let`; the new binding can even have a new type.
 
-pub const DEFAULT_MTU: u32 = 1500;
-pub const JUMBO_MTU: u32 = 9000;
+pub const DEFAULT_QUANTITY: u32 = 1;
+pub const MAX_QUANTITY: u32 = 100;
 
-/// Parse an MTU from text like " 9000 ". Falls back to DEFAULT_MTU on bad input
-/// and caps the value at JUMBO_MTU.
-pub fn parse_mtu(raw: &str) -> u32 {
-    let mtu = raw.trim(); // &str
-    let mtu: u32 = mtu.parse().unwrap_or(DEFAULT_MTU); // shadowed: now u32
-    mtu.min(JUMBO_MTU) // the last expression is the return value
+/// Parse a quantity from text like " 12 ". Falls back to DEFAULT_QUANTITY on bad
+/// input and caps the value at MAX_QUANTITY.
+pub fn parse_quantity(raw: &str) -> u32 {
+    let qty = raw.trim(); // &str
+    let qty: u32 = qty.parse().unwrap_or(DEFAULT_QUANTITY); // shadowed: now u32
+    qty.min(MAX_QUANTITY) // the last expression is the return value
 }
 
-/// Exercise: normalise a hostname with shadowing: trim, lowercase, drop a trailing dot.
-pub fn normalise_hostname(raw: &str) -> String {
+/// Exercise: turn a display name into a username with shadowing:
+/// trim, lowercase, spaces to underscores.
+pub fn username(raw: &str) -> String {
     let name = raw.trim();
     let name = name.to_lowercase();
-    name.trim_end_matches('.').to_string()
+    name.replace(' ', "_")
 }
 
 fn main() {
-    println!("default MTU {DEFAULT_MTU}, jumbo {JUMBO_MTU}");
-    println!("parse_mtu(\" 9000 \") = {}", parse_mtu(" 9000 "));
-    println!("parse_mtu(\"abc\") = {}", parse_mtu("abc"));
-    println!("{}", normalise_hostname("  Core-SW01.Example.COM. "));
+    println!("default {DEFAULT_QUANTITY}, max {MAX_QUANTITY}");
+    println!("parse_quantity(\" 12 \") = {}", parse_quantity(" 12 "));
+    println!("parse_quantity(\"abc\") = {}", parse_quantity("abc"));
+    println!("{}", username("  Asha Rao "));
 }
 
 #[cfg(test)]
@@ -32,18 +33,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn parses_and_caps_mtu() {
-        assert_eq!(parse_mtu(" 9000 "), 9000);
-        assert_eq!(parse_mtu("65000"), JUMBO_MTU);
-        assert_eq!(parse_mtu("not a number"), DEFAULT_MTU);
+    fn parses_and_caps() {
+        assert_eq!(parse_quantity(" 12 "), 12);
+        assert_eq!(parse_quantity("500"), MAX_QUANTITY);
+        assert_eq!(parse_quantity("not a number"), DEFAULT_QUANTITY);
     }
 
     #[test]
-    fn normalises_hostnames() {
-        assert_eq!(
-            normalise_hostname("  Core-SW01.Example.COM. "),
-            "core-sw01.example.com"
-        );
-        assert_eq!(normalise_hostname("router"), "router");
+    fn usernames() {
+        assert_eq!(username("  Asha Rao "), "asha_rao");
+        assert_eq!(username("ravi"), "ravi");
     }
 }

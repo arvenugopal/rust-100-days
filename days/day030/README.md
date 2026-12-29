@@ -11,12 +11,12 @@
 - Iteration order is random. Sort the keys, or use `BTreeMap`, when output order matters.
 
 ## Code in `main.rs`
-- `count_levels` counts log lines per level with the entry API.
-- `group_by_site` groups host names by their site prefix with `or_default()`.
+- `word_count` counts words with the entry API.
+- `group_by_letter` groups names by their first letter with `or_default()`.
 - `main` builds a map with `HashMap::from([..])` and removes a key.
 
 ## Exercise
-Write `arp_table(lines)` that builds an IP-to-MAC table from `"ip mac"` lines and returns the IPs whose MAC changed. Treat MACs case-insensitively, so `AA` then `aa` is not a change.
+Write `phone_book(lines)` that builds a name-to-number map from `"name number"` lines and returns the names whose number changed. The same number twice is not a change.
 
 Hint: `insert` returns the previous value.
 

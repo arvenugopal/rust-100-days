@@ -11,11 +11,11 @@
 
 ## Code in `main.rs`
 - `copy_demo` shows a `u32` still usable after assignment.
-- `split_by_prefix(hosts, "web")` takes a `Vec<String>`, moves each String into one of two new Vecs, and returns both.
+- `split_by_prefix(names, "a")` takes a `Vec<String>` of names, moves each String into one of two new Vecs, and returns both.
 - `tag(owner, id)` moves a String into a tuple.
 
 ## Exercise
-Write `split_by_prefix(hosts: Vec<String>, prefix: &str) -> (Vec<String>, Vec<String>)` without calling `.clone()`. If you find yourself cloning, look at how you're looping.
+Write `split_by_prefix(names: Vec<String>, prefix: &str) -> (Vec<String>, Vec<String>)` without calling `.clone()`. If you find yourself cloning, look at how you're looping.
 
 ## Run it
 ```bash

@@ -3,90 +3,94 @@
 // marked `pub`. A struct can be public while its fields stay private, so callers
 // must go through functions that keep it valid.
 
-pub mod net {
-    /// Public struct, private field: only `Ipv4::parse` can build one.
+pub mod shop {
+    /// Public struct, private field: only `Price::parse` can build one.
     #[derive(Debug, Clone, Copy, PartialEq)]
-    pub struct Ipv4 {
-        octets: [u8; 4],
+    pub struct Price {
+        cents: u64,
     }
 
-    impl Ipv4 {
-        pub fn parse(s: &str) -> Option<Ipv4> {
-            let parts: Vec<&str> = s.split('.').collect();
-            if parts.len() != 4 {
+    impl Price {
+        /// "12.50" -> 1250 cents. At most two decimal places; no negatives.
+        pub fn parse(s: &str) -> Option<Price> {
+            let (whole, frac) = s.trim().split_once('.').unwrap_or((s.trim(), "0"));
+            if frac.len() > 2 {
                 return None;
             }
-            let mut octets = [0u8; 4];
-            for (i, p) in parts.iter().enumerate() {
-                octets[i] = p.parse().ok()?;
+            let whole: u64 = whole.parse().ok()?;
+            let frac: u64 = format!("{frac:0<2}").parse().ok()?;
+            Some(Price {
+                cents: whole * 100 + frac,
+            })
+        }
+
+        pub fn with_tax(&self) -> Price {
+            Price {
+                cents: helpers::add_percent(self.cents, 18),
             }
-            Some(Ipv4 { octets })
         }
 
-        pub fn is_private(&self) -> bool {
-            helpers::in_private_range(self.octets)
-        }
-
-        pub fn octets(&self) -> [u8; 4] {
-            self.octets
+        pub fn cents(&self) -> u64 {
+            self.cents
         }
     }
 
-    /// Private module: invisible outside `net`.
+    /// Private module: invisible outside `shop`.
     mod helpers {
-        pub fn in_private_range(o: [u8; 4]) -> bool {
-            o[0] == 10 || (o[0] == 172 && (16..=31).contains(&o[1])) || (o[0] == 192 && o[1] == 168)
+        pub fn add_percent(cents: u64, percent: u64) -> u64 {
+            cents + (cents * percent).div_ceil(100)
         }
     }
 
-    pub mod dns {
+    pub mod names {
         /// pub(crate): usable anywhere in this crate, not by outside users of a library.
-        pub(crate) fn is_valid_label(label: &str) -> bool {
-            !label.is_empty()
-                && label.len() <= 63
-                && label.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
-                && !label.starts_with('-')
-                && !label.ends_with('-')
+        pub(crate) fn is_valid_word(word: &str) -> bool {
+            !word.is_empty()
+                && word.len() <= 20
+                && word
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
         }
 
-        /// Exercise: a hostname is valid when every dot-separated label is valid.
-        pub fn is_valid_hostname(name: &str) -> bool {
-            name.len() <= 253 && name.split('.').all(is_valid_label)
+        /// Exercise: a product code like "tea-green-500" is valid when every dash-separated
+        /// word is valid and there are at most 5 words.
+        pub fn is_valid_code(code: &str) -> bool {
+            let words: Vec<&str> = code.split('-').collect();
+            words.len() <= 5 && words.iter().all(|w| is_valid_word(w))
         }
     }
 }
 
 fn main() {
-    let ip = net::Ipv4::parse("172.20.1.5").expect("valid address");
-    println!("{ip:?} private: {}", ip.is_private());
-    println!("octets {:?}", ip.octets());
-    // let bad = net::Ipv4 { octets: [999, 0, 0, 1] }; // error: field `octets` is private
-    // net::helpers::in_private_range([10, 0, 0, 1]); // error: module `helpers` is private
-    for h in ["core-01.dc1.example.com", "-bad.example.com", "a..b"] {
-        println!("{h}: {}", net::dns::is_valid_hostname(h));
+    let p = shop::Price::parse("12.5").expect("valid price");
+    println!("{} cents, with tax {}", p.cents(), p.with_tax().cents());
+    // let bad = shop::Price { cents: 5 }; // error: field `cents` is private
+    // shop::helpers::add_percent(100, 5); // error: module `helpers` is private
+    for c in ["tea-green-500", "Tea-green", "a--b"] {
+        println!("{c}: {}", shop::names::is_valid_code(c));
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::net::{dns, Ipv4};
+    use super::shop::{names, Price};
 
     #[test]
-    fn parses_and_classifies() {
-        assert!(Ipv4::parse("10.1.2.3").unwrap().is_private());
-        assert!(Ipv4::parse("192.168.0.1").unwrap().is_private());
-        assert!(Ipv4::parse("172.31.0.1").unwrap().is_private());
-        assert!(!Ipv4::parse("172.32.0.1").unwrap().is_private());
-        assert!(!Ipv4::parse("8.8.8.8").unwrap().is_private());
-        assert_eq!(Ipv4::parse("256.0.0.1"), None);
-        assert_eq!(Ipv4::parse("1.2.3"), None);
+    fn parses_prices() {
+        assert_eq!(Price::parse("12.50").unwrap().cents(), 1250);
+        assert_eq!(Price::parse("12.5").unwrap().cents(), 1250);
+        assert_eq!(Price::parse("7").unwrap().cents(), 700);
+        assert_eq!(Price::parse("1.999"), None);
+        assert_eq!(Price::parse("-3"), None);
+        assert_eq!(Price::parse("abc"), None);
+        assert_eq!(Price::parse("100").unwrap().with_tax().cents(), 11_800);
     }
 
     #[test]
-    fn hostnames() {
-        assert!(dns::is_valid_hostname("core-01.dc1.example.com"));
-        assert!(!dns::is_valid_hostname("-bad.example.com"));
-        assert!(!dns::is_valid_hostname("a..b"));
-        assert!(!dns::is_valid_hostname("under_score.com"));
+    fn codes() {
+        assert!(names::is_valid_code("tea-green-500"));
+        assert!(!names::is_valid_code("Tea-green"));
+        assert!(!names::is_valid_code("a--b"));
+        assert!(!names::is_valid_code("a-b-c-d-e-f"));
     }
 }

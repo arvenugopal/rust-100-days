@@ -12,10 +12,10 @@
 ## Code in `main.rs`
 - `Ring<T>` keeps the newest `capacity` items and returns the one that fell off.
 - `impl Ring<u32>` adds `average` for numbers only.
-- `Labeled<L, V>::map_value` changes the value's type while keeping the label.
+- `Labeled<L, V>::map_value` changes the value's type (bytes to megabytes) while keeping the label.
 
 ## Exercise
-Write `Ring<u32>::average(&self) -> Option<f64>`. Sum into a `u64` so many large samples can't overflow.
+Write `Ring<u32>::average(&self) -> Option<f64>`. Sum into a `u64` so many large values can't overflow.
 
 ## Run it
 ```bash

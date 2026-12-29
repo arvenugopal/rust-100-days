@@ -8,77 +8,80 @@ use std::fmt;
 use std::num::ParseIntError;
 
 #[derive(Debug)]
-pub enum DeployError {
-    InvalidReplicas(ParseIntError),
-    QuotaExceeded { requested: u32, limit: u32 },
-    ForbiddenRegion(String),
+pub enum OrderError {
+    BadQuantity(ParseIntError),
+    OutOfStock { requested: u32, available: u32 },
+    UnknownItem(String),
 }
 
-impl fmt::Display for DeployError {
+impl fmt::Display for OrderError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            DeployError::InvalidReplicas(e) => write!(f, "replicas is not a number ({e})"),
-            DeployError::QuotaExceeded { requested, limit } => {
-                write!(f, "asked for {requested} replicas, quota is {limit}")
+            OrderError::BadQuantity(e) => write!(f, "quantity is not a number ({e})"),
+            OrderError::OutOfStock {
+                requested,
+                available,
+            } => {
+                write!(f, "asked for {requested}, only {available} in stock")
             }
-            DeployError::ForbiddenRegion(r) => write!(f, "region {r} is not allowed"),
+            OrderError::UnknownItem(i) => write!(f, "no item called {i}"),
         }
     }
 }
 
-impl Error for DeployError {
+impl Error for OrderError {
     /// The underlying cause, if there is one.
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
-            DeployError::InvalidReplicas(e) => Some(e),
+            OrderError::BadQuantity(e) => Some(e),
             _ => None,
         }
     }
 }
 
-impl From<ParseIntError> for DeployError {
+impl From<ParseIntError> for OrderError {
     fn from(e: ParseIntError) -> Self {
-        DeployError::InvalidReplicas(e)
+        OrderError::BadQuantity(e)
     }
 }
 
-pub const ALLOWED_REGIONS: &[&str] = &["ap-southeast-1", "ap-south-1"];
+pub const MENU: &[&str] = &["tea", "coffee", "biscuit"];
 
-/// Validate a deployment request.
-pub fn plan(region: &str, replicas: &str, quota: u32) -> Result<String, DeployError> {
-    if !ALLOWED_REGIONS.contains(&region) {
-        return Err(DeployError::ForbiddenRegion(region.to_string()));
+/// Check an order against the menu and the stock level.
+pub fn place(item: &str, quantity: &str, stock: u32) -> Result<String, OrderError> {
+    if !MENU.contains(&item) {
+        return Err(OrderError::UnknownItem(item.to_string()));
     }
-    let n: u32 = replicas.trim().parse()?;
-    if n > quota {
-        return Err(DeployError::QuotaExceeded {
+    let n: u32 = quantity.trim().parse()?;
+    if n > stock {
+        return Err(OrderError::OutOfStock {
             requested: n,
-            limit: quota,
+            available: stock,
         });
     }
-    Ok(format!("deploy {n} replicas to {region}"))
+    Ok(format!("{n} x {item}"))
 }
 
-/// Exercise: say whether an error is worth retrying. Only quota errors might clear later.
-pub fn is_retryable(e: &DeployError) -> bool {
-    matches!(e, DeployError::QuotaExceeded { .. })
+/// Exercise: say whether an error is worth retrying. Only stock problems might clear later.
+pub fn is_retryable(e: &OrderError) -> bool {
+    matches!(e, OrderError::OutOfStock { .. })
 }
 
 /// Box<dyn Error> accepts any error type: handy in main and quick tools.
-pub fn run(region: &str, replicas: &str) -> Result<String, Box<dyn Error>> {
-    let plan = plan(region, replicas, 10)?;
-    Ok(plan)
+pub fn run(item: &str, quantity: &str) -> Result<String, Box<dyn Error>> {
+    let order = place(item, quantity, 10)?;
+    Ok(order)
 }
 
 fn main() {
-    for (r, n) in [
-        ("ap-southeast-1", "3"),
-        ("us-east-1", "3"),
-        ("ap-south-1", "50"),
-        ("ap-south-1", "three"),
+    for (item, qty) in [
+        ("tea", "3"),
+        ("pizza", "1"),
+        ("coffee", "50"),
+        ("biscuit", "two"),
     ] {
-        match plan(r, n, 10) {
-            Ok(p) => println!("ok: {p}"),
+        match place(item, qty, 10) {
+            Ok(o) => println!("ok: {o}"),
             Err(e) => {
                 println!("error: {e} (retry: {})", is_retryable(&e));
                 if let Some(cause) = e.source() {
@@ -87,7 +90,7 @@ fn main() {
             }
         }
     }
-    println!("{:?}", run("ap-south-1", "2").map_err(|e| e.to_string()));
+    println!("{:?}", run("tea", "2").map_err(|e| e.to_string()));
 }
 
 #[cfg(test)]
@@ -96,28 +99,25 @@ mod tests {
 
     #[test]
     fn happy_path() {
-        assert_eq!(
-            plan("ap-south-1", "2", 10).unwrap(),
-            "deploy 2 replicas to ap-south-1"
-        );
+        assert_eq!(place("tea", "2", 10).unwrap(), "2 x tea");
     }
 
     #[test]
     fn each_error() {
         assert!(matches!(
-            plan("eu-west-1", "1", 10),
-            Err(DeployError::ForbiddenRegion(_))
+            place("pizza", "1", 10),
+            Err(OrderError::UnknownItem(_))
         ));
-        let e = plan("ap-south-1", "11", 10).unwrap_err();
-        assert_eq!(e.to_string(), "asked for 11 replicas, quota is 10");
+        let e = place("tea", "11", 10).unwrap_err();
+        assert_eq!(e.to_string(), "asked for 11, only 10 in stock");
         assert!(is_retryable(&e));
-        let e = plan("ap-south-1", "x", 10).unwrap_err();
+        let e = place("tea", "x", 10).unwrap_err();
         assert!(e.source().is_some());
         assert!(!is_retryable(&e));
     }
 
     #[test]
     fn boxed() {
-        assert!(run("nowhere", "1").is_err());
+        assert!(run("nothing", "1").is_err());
     }
 }

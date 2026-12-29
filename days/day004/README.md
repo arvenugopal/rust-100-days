@@ -13,12 +13,12 @@
 - `as` converts between number types and can truncate. `u64::from(x)` only compiles when no data can be lost.
 
 ## Code in `main.rs`
-- `decrement_ttl` uses `checked_sub` so TTL 0 can't underflow. It returns `Option<u8>`: `None` means drop the packet. (`Option` and `match` get full days on 19 to 21.)
-- `mbps_to_bytes_per_sec` works in `u64`, so a 400G link fits.
-- `utilisation_percent` converts to `f64` for a readable percentage.
+- `withdraw(balance, amount)` uses `checked_sub`, so taking out more than the balance gives `None` instead of wrapping round to a huge number. (`Option` gets its own day on Day 21.)
+- `factorial(n)` uses `checked_mul` and returns `None` once the result no longer fits in a `u64` (21! is too big).
+- `percentage` converts to `f64` for a readable result.
 
 ## Exercise
-Write `mbps_to_bytes_per_sec(mbps: u64) -> u64`. Check it with 8 Mbps (1,000,000 bytes/s) and 400,000 Mbps. Then try the same with `u32` and see where it overflows.
+Write `factorial(n: u32) -> Option<u64>`. 5! is 120, 20! still fits, 21! must give `None`. Then try it with plain `*` and a debug build, and watch it panic.
 
 ## Run it
 ```bash

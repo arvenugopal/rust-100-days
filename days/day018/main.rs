@@ -30,28 +30,28 @@ impl Timeout {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct HealthCheck {
-    pub target: String,
-    pub interval: Timeout,
-    pub retries: u32,
+pub struct Reminder {
+    pub title: String,
+    pub every: Timeout,
+    pub repeats: u32,
 }
 
-impl HealthCheck {
+impl Reminder {
     /// The common constructor, with sensible defaults.
-    pub fn new(target: &str) -> Self {
+    pub fn new(title: &str) -> Self {
         Self {
-            target: target.to_string(),
-            interval: Timeout::from_secs(10),
-            retries: 3,
+            title: title.to_string(),
+            every: Timeout::from_mins(30),
+            repeats: 3,
         }
     }
 
-    /// A second, named constructor for a stricter profile.
-    pub fn aggressive(target: &str) -> Self {
+    /// A second, named constructor for an urgent reminder.
+    pub fn urgent(title: &str) -> Self {
         Self {
-            interval: Timeout::from_secs(2),
-            retries: 1,
-            ..Self::new(target)
+            every: Timeout::from_mins(5),
+            repeats: 10,
+            ..Self::new(title)
         }
     }
 }
@@ -61,10 +61,10 @@ fn main() {
     println!("2 min = {} ms", t.as_millis());
     println!("default = {} ms", Timeout::DEFAULT.as_millis());
 
-    let normal = HealthCheck::new("https://api.internal/health");
-    let fast = HealthCheck::aggressive("https://pay.internal/health");
+    let normal = Reminder::new("drink water");
+    let urgent = Reminder::urgent("submit report");
     println!("{normal:?}");
-    println!("{fast:?}");
+    println!("{urgent:?}");
 }
 
 #[cfg(test)]
@@ -80,11 +80,11 @@ mod tests {
 
     #[test]
     fn constructors() {
-        let n = HealthCheck::new("t");
-        assert_eq!(n.retries, 3);
-        let a = HealthCheck::aggressive("t");
-        assert_eq!(a.retries, 1);
-        assert_eq!(a.interval, Timeout::from_secs(2));
-        assert_eq!(a.target, "t");
+        let n = Reminder::new("t");
+        assert_eq!(n.repeats, 3);
+        let u = Reminder::urgent("t");
+        assert_eq!(u.repeats, 10);
+        assert_eq!(u.every, Timeout::from_mins(5));
+        assert_eq!(u.title, "t");
     }
 }

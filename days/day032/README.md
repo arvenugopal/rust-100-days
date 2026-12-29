@@ -16,7 +16,7 @@
 - `zip_pairs` pairs keys with values of two different types.
 
 ## Exercise
-Write `count_where<T>(items: &[T], test: impl Fn(&T) -> bool) -> usize`. Use it on RTTs (`|&ms| ms > 40`) and on interface names (`|s| s.starts_with("eth")`).
+Write `count_where<T>(items: &[T], test: impl Fn(&T) -> bool) -> usize`. Use it on numbers (`|&n| n > 40`) and on file names (`|s| s.ends_with(".rs")`).
 
 ## Run it
 ```bash

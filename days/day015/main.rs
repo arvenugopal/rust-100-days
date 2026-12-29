@@ -3,59 +3,60 @@
 // its fields, so a String field is dropped along with the struct.
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct Server {
+pub struct User {
     pub name: String,
-    pub ip: [u8; 4],
-    pub port: u16,
-    pub healthy: bool,
+    pub email: String,
+    pub age: u32,
+    pub active: bool,
 }
 
 /// Field init shorthand: `name` instead of `name: name`.
-pub fn new_server(name: &str, ip: [u8; 4], port: u16) -> Server {
+pub fn new_user(name: &str, email: &str, age: u32) -> User {
     let name = name.to_string();
-    Server {
+    let email = email.to_string();
+    User {
         name,
-        ip,
-        port,
-        healthy: true,
+        email,
+        age,
+        active: true,
     }
 }
 
 /// Struct update syntax: copy the rest of the fields from an existing value.
-pub fn on_new_port(base: &Server, port: u16) -> Server {
-    Server {
-        port,
+pub fn with_email(base: &User, email: &str) -> User {
+    User {
+        email: email.to_string(),
         ..base.clone()
     }
 }
 
-/// Exercise: mark every server whose name is in `down` as unhealthy, return how many changed.
-pub fn mark_down(servers: &mut [Server], down: &[&str]) -> usize {
+/// Exercise: deactivate every user whose name is in `names`; return how many changed.
+pub fn deactivate(users: &mut [User], names: &[&str]) -> usize {
     let mut changed = 0;
-    for s in servers.iter_mut() {
-        if down.contains(&s.name.as_str()) && s.healthy {
-            s.healthy = false;
+    for u in users.iter_mut() {
+        if names.contains(&u.name.as_str()) && u.active {
+            u.active = false;
             changed += 1;
         }
     }
     changed
 }
 
-pub fn endpoint(s: &Server) -> String {
-    let [a, b, c, d] = s.ip;
-    format!("{a}.{b}.{c}.{d}:{}", s.port)
+pub fn summary(u: &User) -> String {
+    let state = if u.active { "active" } else { "inactive" };
+    format!("{} <{}>, {} ({state})", u.name, u.email, u.age)
 }
 
 fn main() {
-    let web = new_server("web-01", [10, 0, 1, 10], 443);
-    let admin = on_new_port(&web, 8443);
-    println!("{}", endpoint(&web));
-    println!("{}", endpoint(&admin));
+    let asha = new_user("Asha", "asha@example.com", 29);
+    let moved = with_email(&asha, "asha.rao@example.com");
+    println!("{}", summary(&asha));
+    println!("{}", summary(&moved));
 
-    let mut fleet = vec![web, new_server("db-01", [10, 0, 2, 20], 5432)];
-    let n = mark_down(&mut fleet, &["db-01"]);
-    println!("{n} marked down");
-    println!("{fleet:#?}"); // pretty Debug output, from #[derive(Debug)]
+    let mut users = vec![asha, new_user("Ravi", "ravi@example.com", 34)];
+    let n = deactivate(&mut users, &["Ravi"]);
+    println!("{n} deactivated");
+    println!("{users:#?}"); // pretty Debug output, from #[derive(Debug)]
 }
 
 #[cfg(test)]
@@ -64,22 +65,19 @@ mod tests {
 
     #[test]
     fn builds_and_updates() {
-        let s = new_server("web", [10, 0, 0, 1], 80);
-        assert!(s.healthy);
-        let t = on_new_port(&s, 8080);
-        assert_eq!(t.port, 8080);
-        assert_eq!(t.name, "web");
-        assert_eq!(endpoint(&t), "10.0.0.1:8080");
+        let u = new_user("Asha", "a@x.com", 29);
+        assert!(u.active);
+        let v = with_email(&u, "b@x.com");
+        assert_eq!(v.email, "b@x.com");
+        assert_eq!(v.name, "Asha");
+        assert_eq!(summary(&v), "Asha <b@x.com>, 29 (active)");
     }
 
     #[test]
-    fn marks_down_once() {
-        let mut fleet = vec![
-            new_server("a", [1, 1, 1, 1], 1),
-            new_server("b", [2, 2, 2, 2], 2),
-        ];
-        assert_eq!(mark_down(&mut fleet, &["b", "zz"]), 1);
-        assert!(!fleet[1].healthy);
-        assert_eq!(mark_down(&mut fleet, &["b"]), 0);
+    fn deactivates_once() {
+        let mut users = vec![new_user("a", "a@x", 1), new_user("b", "b@x", 2)];
+        assert_eq!(deactivate(&mut users, &["b", "zz"]), 1);
+        assert!(!users[1].active);
+        assert_eq!(deactivate(&mut users, &["b"]), 0);
     }
 }

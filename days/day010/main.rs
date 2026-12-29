@@ -10,11 +10,11 @@ pub fn copy_demo() -> (u32, u32) {
 }
 
 /// Moving a Vec into a function and getting results back out.
-pub fn split_by_prefix(hosts: Vec<String>, prefix: &str) -> (Vec<String>, Vec<String>) {
+pub fn split_by_prefix(names: Vec<String>, prefix: &str) -> (Vec<String>, Vec<String>) {
     let mut matched = Vec::new();
     let mut rest = Vec::new();
-    for h in hosts {
-        // `for h in hosts` moves each String out of the Vec: no clones needed
+    for h in names {
+        // `for h in names` moves each String out of the Vec: no clones needed
         if h.starts_with(prefix) {
             matched.push(h);
         } else {
@@ -39,15 +39,15 @@ fn main() {
                  // println!("{s1}"); // error[E0382]: borrow of moved value: `s1`
     println!("moved: {s2}");
 
-    let hosts = vec![
-        "web-01".to_string(),
-        "db-01".to_string(),
-        "web-02".to_string(),
+    let fruits = vec![
+        "apple".to_string(),
+        "banana".to_string(),
+        "avocado".to_string(),
     ];
-    let (web, other) = split_by_prefix(hosts, "web");
-    println!("web: {web:?}, other: {other:?}");
+    let (a_names, other) = split_by_prefix(fruits, "a");
+    println!("a: {a_names:?}, other: {other:?}");
 
-    let t = tag(String::from("team-network"), 7);
+    let t = tag(String::from("team-blue"), 7);
     println!("tag {t:?}");
 }
 
@@ -62,10 +62,10 @@ mod tests {
 
     #[test]
     fn splits_without_cloning() {
-        let hosts = vec!["web-01".into(), "db-01".into(), "web-02".into()];
-        let (web, other) = split_by_prefix(hosts, "web");
-        assert_eq!(web, vec!["web-01", "web-02"]);
-        assert_eq!(other, vec!["db-01"]);
+        let names = vec!["apple".into(), "banana".into(), "avocado".into()];
+        let (a, other) = split_by_prefix(names, "a");
+        assert_eq!(a, vec!["apple", "avocado"]);
+        assert_eq!(other, vec!["banana"]);
     }
 
     #[test]

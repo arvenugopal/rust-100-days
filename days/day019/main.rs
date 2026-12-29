@@ -3,98 +3,97 @@
 // data: none, a tuple, or named fields. Option<T> is an enum: Some(T) or None.
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub enum Protocol {
-    Tcp,
-    Udp,
-    Icmp,
+pub enum Direction {
+    North,
+    East,
+    South,
+    West,
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub enum Event {
-    LinkUp { iface: String },
-    LinkDown { iface: String, reason: String },
-    Latency(u32), // tuple-style variant
-    Heartbeat,    // no data
+pub enum Shape {
+    Circle { radius: f64 },
+    Rectangle { width: f64, height: f64 },
+    Square(f64), // tuple-style variant
+    Point,       // no data
 }
 
-impl Protocol {
-    pub fn number(self) -> u8 {
+impl Direction {
+    pub fn turn_right(self) -> Direction {
         match self {
-            Protocol::Tcp => 6,
-            Protocol::Udp => 17,
-            Protocol::Icmp => 1,
+            Direction::North => Direction::East,
+            Direction::East => Direction::South,
+            Direction::South => Direction::West,
+            Direction::West => Direction::North,
         }
     }
 }
 
-impl Event {
-    pub fn summary(&self) -> String {
+impl Shape {
+    pub fn area(&self) -> f64 {
         match self {
-            Event::LinkUp { iface } => format!("{iface} up"),
-            Event::LinkDown { iface, reason } => format!("{iface} down ({reason})"),
-            Event::Latency(ms) => format!("latency {ms} ms"),
-            Event::Heartbeat => "heartbeat".to_string(),
+            Shape::Circle { radius } => std::f64::consts::PI * radius * radius,
+            Shape::Rectangle { width, height } => width * height,
+            Shape::Square(side) => side * side,
+            Shape::Point => 0.0,
         }
     }
 }
 
-/// Exercise: parse a CLI command into an enum. Unknown input becomes Command::Unknown.
+/// Exercise: parse a to-do command into an enum. Unknown input becomes Command::Unknown.
 #[derive(Debug, PartialEq)]
 pub enum Command {
-    Ping(String),
-    Show(String),
-    Reload,
+    Add(String),
+    Done(u32),
+    List,
     Unknown(String),
 }
 
 pub fn parse_command(line: &str) -> Command {
     let line = line.trim();
     match line.split_once(' ') {
-        Some(("ping", host)) => Command::Ping(host.trim().to_string()),
-        Some(("show", what)) => Command::Show(what.trim().to_string()),
-        None if line == "reload" => Command::Reload,
+        Some(("add", item)) => Command::Add(item.trim().to_string()),
+        Some(("done", n)) => match n.trim().parse() {
+            Ok(id) => Command::Done(id),
+            Err(_) => Command::Unknown(line.to_string()),
+        },
+        None if line == "list" => Command::List,
         _ => Command::Unknown(line.to_string()),
     }
 }
 
-/// Option<T> is an enum too: a port lookup that may find nothing.
-pub fn default_port(service: &str) -> Option<u16> {
-    match service {
-        "ssh" => Some(22),
-        "https" => Some(443),
+/// Option<T> is an enum too: a price lookup that may find nothing.
+pub fn price_of(item: &str) -> Option<u32> {
+    match item {
+        "tea" => Some(20),
+        "coffee" => Some(35),
         _ => None,
     }
 }
 
 fn main() {
-    println!("TCP is IP protocol {}", Protocol::Tcp.number());
-    let events = vec![
-        Event::LinkUp {
-            iface: "eth0".into(),
-        },
-        Event::LinkDown {
-            iface: "eth1".into(),
-            reason: "LOS".into(),
-        },
-        Event::Latency(42),
-        Event::Heartbeat,
-    ];
-    for e in &events {
-        println!("{}", e.summary());
+    let mut facing = Direction::North;
+    for _ in 0..3 {
+        facing = facing.turn_right();
     }
-    for line in ["ping 10.0.0.1", "show version", "reload", "format c:"] {
+    println!("after three right turns: {facing:?}");
+
+    let shapes = vec![
+        Shape::Circle { radius: 1.0 },
+        Shape::Rectangle {
+            width: 2.0,
+            height: 3.0,
+        },
+        Shape::Square(4.0),
+        Shape::Point,
+    ];
+    for s in &shapes {
+        println!("{s:?} area {:.2}", s.area());
+    }
+    for line in ["add buy milk", "done 2", "list", "dance"] {
         println!("{line:?} -> {:?}", parse_command(line));
     }
-    println!(
-        "ssh {:?}, gopher {:?}",
-        default_port("ssh"),
-        default_port("gopher")
-    );
-    println!(
-        "UDP {:?}, ICMP {:?}",
-        Protocol::Udp.number(),
-        Protocol::Icmp
-    );
+    println!("tea {:?}, juice {:?}", price_of("tea"), price_of("juice"));
 }
 
 #[cfg(test)]
@@ -102,39 +101,43 @@ mod tests {
     use super::*;
 
     #[test]
-    fn protocol_numbers() {
-        assert_eq!(Protocol::Tcp.number(), 6);
-        assert_eq!(Protocol::Udp.number(), 17);
-        assert_eq!(Protocol::Icmp.number(), 1);
+    fn turning() {
+        assert_eq!(Direction::West.turn_right(), Direction::North);
     }
 
     #[test]
-    fn summaries() {
-        let e = Event::LinkDown {
-            iface: "eth1".into(),
-            reason: "LOS".into(),
-        };
-        assert_eq!(e.summary(), "eth1 down (LOS)");
-        assert_eq!(Event::Heartbeat.summary(), "heartbeat");
+    fn areas() {
+        assert_eq!(Shape::Square(3.0).area(), 9.0);
+        assert_eq!(
+            Shape::Rectangle {
+                width: 2.0,
+                height: 5.0
+            }
+            .area(),
+            10.0
+        );
+        assert!((Shape::Circle { radius: 1.0 }.area() - std::f64::consts::PI).abs() < 1e-12);
+        assert_eq!(Shape::Point.area(), 0.0);
     }
 
     #[test]
     fn commands() {
         assert_eq!(
-            parse_command("ping 8.8.8.8"),
-            Command::Ping("8.8.8.8".into())
+            parse_command("add buy milk"),
+            Command::Add("buy milk".into())
         );
+        assert_eq!(parse_command(" done 2 "), Command::Done(2));
         assert_eq!(
-            parse_command(" show ip route "),
-            Command::Show("ip route".into())
+            parse_command("done two"),
+            Command::Unknown("done two".into())
         );
-        assert_eq!(parse_command("reload"), Command::Reload);
-        assert_eq!(parse_command("rm -rf"), Command::Unknown("rm -rf".into()));
+        assert_eq!(parse_command("list"), Command::List);
+        assert_eq!(parse_command("dance"), Command::Unknown("dance".into()));
     }
 
     #[test]
     fn options() {
-        assert_eq!(default_port("https"), Some(443));
-        assert_eq!(default_port("gopher"), None);
+        assert_eq!(price_of("coffee"), Some(35));
+        assert_eq!(price_of("juice"), None);
     }
 }

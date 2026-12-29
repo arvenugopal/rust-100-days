@@ -2,49 +2,49 @@
 // `if` is an expression: it produces a value, so both branches must return the same type.
 // Conditions must be bool; Rust never treats 0 or "" as false.
 
-/// Label a round-trip time in milliseconds.
-pub fn latency_label(rtt_ms: u32) -> &'static str {
-    if rtt_ms < 20 {
-        "good"
-    } else if rtt_ms < 100 {
-        "fair"
+/// Grade a score out of 100.
+pub fn grade(score: u32) -> &'static str {
+    if score >= 90 {
+        "A"
+    } else if score >= 75 {
+        "B"
+    } else if score >= 50 {
+        "C"
     } else {
-        "poor"
+        "F"
     }
 }
 
 /// `if` used as a value inside `let`: both branches give a &str.
-pub fn alert_action(error_rate: f64, threshold: f64) -> String {
-    let action = if error_rate > threshold {
-        "page on-call"
+pub fn result_line(name: &str, score: u32, pass_mark: u32) -> String {
+    let result = if score >= pass_mark {
+        "passed"
     } else {
-        "log only"
+        "failed"
     };
-    format!("error rate {:.1}%: {action}", error_rate * 100.0)
+    format!("{name} {result} with {score}")
 }
 
-/// Exercise: classify an HTTP status code.
-pub fn http_class(status: u16) -> &'static str {
-    if (200..300).contains(&status) {
-        "success"
-    } else if (300..400).contains(&status) {
-        "redirect"
-    } else if (400..500).contains(&status) {
-        "client error"
-    } else if (500..600).contains(&status) {
-        "server error"
+/// Exercise: put an age into a group.
+pub fn age_group(age: u32) -> &'static str {
+    if age < 13 {
+        "child"
+    } else if age < 20 {
+        "teen"
+    } else if age < 60 {
+        "adult"
     } else {
-        "unknown"
+        "senior"
     }
 }
 
 fn main() {
-    for rtt in [5, 45, 250] {
-        println!("{rtt} ms -> {}", latency_label(rtt));
+    for s in [95, 80, 62, 30] {
+        println!("{s} -> {}", grade(s));
     }
-    println!("{}", alert_action(0.02, 0.01));
-    for code in [200, 301, 404, 503, 42] {
-        println!("{code} -> {}", http_class(code));
+    println!("{}", result_line("Asha", 72, 50));
+    for age in [8, 15, 34, 70] {
+        println!("{age} -> {}", age_group(age));
     }
 }
 
@@ -53,24 +53,24 @@ mod tests {
     use super::*;
 
     #[test]
-    fn latency() {
-        assert_eq!(latency_label(19), "good");
-        assert_eq!(latency_label(20), "fair");
-        assert_eq!(latency_label(100), "poor");
+    fn grades() {
+        assert_eq!(grade(90), "A");
+        assert_eq!(grade(89), "B");
+        assert_eq!(grade(50), "C");
+        assert_eq!(grade(49), "F");
     }
 
     #[test]
-    fn alerts() {
-        assert_eq!(alert_action(0.02, 0.01), "error rate 2.0%: page on-call");
-        assert_eq!(alert_action(0.01, 0.01), "error rate 1.0%: log only");
+    fn results() {
+        assert_eq!(result_line("Ravi", 49, 50), "Ravi failed with 49");
+        assert_eq!(result_line("Asha", 50, 50), "Asha passed with 50");
     }
 
     #[test]
-    fn http_classes() {
-        assert_eq!(http_class(204), "success");
-        assert_eq!(http_class(302), "redirect");
-        assert_eq!(http_class(429), "client error");
-        assert_eq!(http_class(503), "server error");
-        assert_eq!(http_class(99), "unknown");
+    fn age_groups() {
+        assert_eq!(age_group(12), "child");
+        assert_eq!(age_group(13), "teen");
+        assert_eq!(age_group(20), "adult");
+        assert_eq!(age_group(60), "senior");
     }
 }

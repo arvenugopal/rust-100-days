@@ -3,89 +3,84 @@
 // call next() for you. Implement Iterator for your own type and you get every
 // adapter (map, filter, take, sum, collect...) for free.
 
-/// Yields every IPv4 host address in a range, as u32. Inclusive at both ends.
-pub struct HostRange {
-    next: u32,
-    end: u32,
-    done: bool,
+/// Fibonacci numbers: 0, 1, 1, 2, 3, 5 ... stops before u64 would overflow.
+pub struct Fibonacci {
+    current: Option<u64>,
+    next: Option<u64>,
 }
 
-impl HostRange {
-    pub fn new(start: [u8; 4], end: [u8; 4]) -> Self {
-        let (s, e) = (u32::from_be_bytes(start), u32::from_be_bytes(end));
-        HostRange {
-            next: s,
-            end: e,
-            done: s > e,
+impl Fibonacci {
+    pub fn new() -> Self {
+        Fibonacci {
+            current: Some(0),
+            next: Some(1),
         }
     }
 }
 
-impl Iterator for HostRange {
-    type Item = [u8; 4];
-
-    fn next(&mut self) -> Option<Self::Item> {
-        if self.done {
-            return None;
-        }
-        let current = self.next;
-        if current == self.end {
-            self.done = true; // stop after the last address without overflowing
-        } else {
-            self.next += 1;
-        }
-        Some(current.to_be_bytes())
+impl Default for Fibonacci {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
-pub fn dotted(o: [u8; 4]) -> String {
-    format!("{}.{}.{}.{}", o[0], o[1], o[2], o[3])
-}
-
-/// Exercise: an iterator of backoff delays that doubles each time and stops at `max`.
-pub struct Backoff {
-    current: u64,
-    max: u64,
-}
-
-impl Backoff {
-    pub fn new(base: u64, max: u64) -> Self {
-        Backoff { current: base, max }
-    }
-}
-
-impl Iterator for Backoff {
+impl Iterator for Fibonacci {
     type Item = u64;
 
     fn next(&mut self) -> Option<u64> {
-        if self.current > self.max {
+        let value = self.current?; // None here ends the iterator
+        self.current = self.next;
+        // checked_add gives None on overflow, so the sequence ends cleanly
+        self.next = self.next.and_then(|n| value.checked_add(n));
+        Some(value)
+    }
+}
+
+/// Exercise: a countdown iterator: from n down to 1.
+pub struct Countdown {
+    remaining: u32,
+}
+
+impl Countdown {
+    pub fn from(n: u32) -> Self {
+        Countdown { remaining: n }
+    }
+}
+
+impl Iterator for Countdown {
+    type Item = u32;
+
+    fn next(&mut self) -> Option<u32> {
+        if self.remaining == 0 {
             return None;
         }
-        let d = self.current;
-        self.current = self.current.saturating_mul(2);
-        Some(d)
+        let n = self.remaining;
+        self.remaining -= 1;
+        Some(n)
     }
 }
 
 fn main() {
-    let mut r = HostRange::new([10, 0, 0, 254], [10, 0, 1, 1]);
-    println!("first by hand: {:?}", r.next().map(dotted)); // calling next() directly
-    for ip in r {
-        println!("then {}", dotted(ip));
-    }
-
-    let usable: Vec<String> = HostRange::new([192, 168, 1, 0], [192, 168, 1, 255])
-        .filter(|o| o[3] != 0 && o[3] != 255) // skip network and broadcast
-        .take(3)
-        .map(dotted)
-        .collect();
-    println!("first usable: {usable:?}");
-
-    let delays: Vec<u64> = Backoff::new(100, 1_000).collect();
+    let mut fib = Fibonacci::new();
     println!(
-        "backoff {delays:?}, total wait {} ms",
-        Backoff::new(100, 1_000).sum::<u64>()
+        "first by hand: {:?} {:?} {:?}",
+        fib.next(),
+        fib.next(),
+        fib.next()
     );
+    let first_ten: Vec<u64> = Fibonacci::new().take(10).collect();
+    println!("first ten: {first_ten:?}");
+    let even_sum: u64 = Fibonacci::new()
+        .take_while(|&n| n < 4_000_000)
+        .filter(|n| n % 2 == 0)
+        .sum();
+    println!("sum of even terms under 4 million: {even_sum}");
+    println!("terms that fit in u64: {}", Fibonacci::new().count());
+
+    for n in Countdown::from(3) {
+        println!("{n}...");
+    }
+    println!("liftoff");
 
     let v: Vec<u32> = (1..=3).collect();
     let mut it = v.iter(); // the standard collections give iterators too
@@ -103,27 +98,22 @@ mod tests {
     use super::*;
 
     #[test]
-    fn range_crosses_octet_boundary() {
-        let ips: Vec<String> = HostRange::new([10, 0, 0, 255], [10, 0, 1, 1])
-            .map(dotted)
-            .collect();
-        assert_eq!(ips, vec!["10.0.0.255", "10.0.1.0", "10.0.1.1"]);
+    fn fibonacci_starts_right() {
+        let v: Vec<u64> = Fibonacci::new().take(8).collect();
+        assert_eq!(v, vec![0, 1, 1, 2, 3, 5, 8, 13]);
     }
 
     #[test]
-    fn range_edges() {
-        assert_eq!(HostRange::new([1, 1, 1, 1], [1, 1, 1, 1]).count(), 1);
-        assert_eq!(HostRange::new([1, 1, 1, 2], [1, 1, 1, 1]).count(), 0);
-        let last: Vec<_> = HostRange::new([255, 255, 255, 254], [255, 255, 255, 255]).collect();
-        assert_eq!(last.len(), 2); // no overflow at the top of the address space
+    fn fibonacci_stops_without_overflow() {
+        let all: Vec<u64> = Fibonacci::new().collect();
+        assert_eq!(all.len(), 94); // F(0) to F(93) fit in u64
+        assert_eq!(*all.last().unwrap(), 12_200_160_415_121_876_738);
     }
 
     #[test]
-    fn backoff() {
-        assert_eq!(
-            Backoff::new(100, 1_000).collect::<Vec<_>>(),
-            vec![100, 200, 400, 800]
-        );
-        assert_eq!(Backoff::new(5, 1).next(), None);
+    fn countdown() {
+        assert_eq!(Countdown::from(3).collect::<Vec<_>>(), vec![3, 2, 1]);
+        assert_eq!(Countdown::from(0).next(), None);
+        assert_eq!(Countdown::from(4).sum::<u32>(), 10);
     }
 }

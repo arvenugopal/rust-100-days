@@ -4,76 +4,77 @@
 // makes the compiler point at every match that now misses a case.
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub enum BgpState {
-    Idle,
-    Connect,
-    OpenSent,
-    Established,
+pub enum OrderState {
+    Created,
+    Paid,
+    Shipped,
+    Delivered,
+    Cancelled,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub enum BgpEvent {
-    Start,
-    TcpConnected,
-    OpenReceived,
-    Error,
+pub enum OrderEvent {
+    Pay,
+    Ship,
+    Deliver,
+    Cancel,
 }
 
-/// Exercise: a simplified BGP session state machine. Any error drops back to Idle;
-/// an event that doesn't apply leaves the state unchanged.
-pub fn next_state(state: BgpState, event: BgpEvent) -> BgpState {
-    use BgpEvent::*;
-    use BgpState::*;
+/// Exercise: an order state machine. Cancel works only before shipping; any event
+/// that doesn't apply leaves the state unchanged.
+pub fn next_state(state: OrderState, event: OrderEvent) -> OrderState {
+    use OrderEvent::*;
+    use OrderState::*;
     match (state, event) {
-        (_, Error) => Idle,
-        (Idle, Start) => Connect,
-        (Connect, TcpConnected) => OpenSent,
-        (OpenSent, OpenReceived) => Established,
+        (Created, Pay) => Paid,
+        (Paid, Ship) => Shipped,
+        (Shipped, Deliver) => Delivered,
+        (Created | Paid, Cancel) => Cancelled,
         (s, _) => s,
     }
 }
 
-/// Ranges, several values with |, and a binding with @.
-pub fn port_class(port: u16) -> String {
-    match port {
-        0 => "reserved".to_string(),
-        22 | 23 => "remote shell".to_string(),
-        80 | 443 | 8080 => "web".to_string(),
-        p @ 1..=1023 => format!("well-known ({p})"),
-        1024..=49151 => "registered".to_string(),
-        _ => "dynamic".to_string(),
+/// Literals, several values with |, ranges, and a binding with @.
+pub fn describe(n: i32) -> String {
+    match n {
+        0 => "zero".to_string(),
+        1 | 3 | 5 | 7 => "small odd".to_string(),
+        n @ 2..=9 => format!("single digit ({n})"),
+        10..=99 => "two digits".to_string(),
+        i32::MIN..=-1 => "negative".to_string(),
+        _ => "big".to_string(),
     }
 }
 
 /// Match guards add an extra `if` condition to an arm.
-pub fn cpu_alert(cpu_percent: u8, sustained_mins: u32) -> &'static str {
-    match cpu_percent {
-        c if c >= 95 && sustained_mins >= 5 => "page",
-        c if c >= 80 => "warn",
-        _ => "ok",
+pub fn weather_advice(temp_c: i32, raining: bool) -> &'static str {
+    match temp_c {
+        t if t >= 35 => "stay indoors",
+        _ if raining => "take an umbrella",
+        t if t <= 10 => "wear a jacket",
+        _ => "enjoy the day",
     }
 }
 
 fn main() {
-    let mut state = BgpState::Idle;
-    for event in [
-        BgpEvent::Start,
-        BgpEvent::TcpConnected,
-        BgpEvent::OpenReceived,
-    ] {
+    let mut state = OrderState::Created;
+    for event in [OrderEvent::Pay, OrderEvent::Ship, OrderEvent::Deliver] {
         state = next_state(state, event);
         println!("{event:?} -> {state:?}");
     }
-    println!("Error -> {:?}", next_state(state, BgpEvent::Error));
+    println!(
+        "Cancel after delivery -> {:?}",
+        next_state(state, OrderEvent::Cancel)
+    );
 
-    for p in [0, 22, 443, 179, 5432, 60000] {
-        println!("{p}: {}", port_class(p));
+    for n in [0, 3, 8, 42, -5, 1000] {
+        println!("{n}: {}", describe(n));
     }
-    println!("cpu 97% for 10 min: {}", cpu_alert(97, 10));
+    println!("{}", weather_advice(28, true));
 
     // if let: a match with one interesting arm
-    if let BgpState::Established = state {
-        println!("session up");
+    if let OrderState::Delivered = state {
+        println!("order complete");
     }
 }
 
@@ -82,42 +83,44 @@ mod tests {
     use super::*;
 
     #[test]
-    fn happy_path_to_established() {
-        let mut s = BgpState::Idle;
-        for e in [
-            BgpEvent::Start,
-            BgpEvent::TcpConnected,
-            BgpEvent::OpenReceived,
-        ] {
+    fn happy_path_to_delivered() {
+        let mut s = OrderState::Created;
+        for e in [OrderEvent::Pay, OrderEvent::Ship, OrderEvent::Deliver] {
             s = next_state(s, e);
         }
-        assert_eq!(s, BgpState::Established);
+        assert_eq!(s, OrderState::Delivered);
     }
 
     #[test]
-    fn errors_and_ignored_events() {
+    fn cancel_rules() {
         assert_eq!(
-            next_state(BgpState::Established, BgpEvent::Error),
-            BgpState::Idle
+            next_state(OrderState::Paid, OrderEvent::Cancel),
+            OrderState::Cancelled
         );
         assert_eq!(
-            next_state(BgpState::Idle, BgpEvent::OpenReceived),
-            BgpState::Idle
+            next_state(OrderState::Shipped, OrderEvent::Cancel),
+            OrderState::Shipped
+        );
+        assert_eq!(
+            next_state(OrderState::Created, OrderEvent::Ship),
+            OrderState::Created
         );
     }
 
     #[test]
-    fn port_classes() {
-        assert_eq!(port_class(22), "remote shell");
-        assert_eq!(port_class(179), "well-known (179)");
-        assert_eq!(port_class(5432), "registered");
-        assert_eq!(port_class(65000), "dynamic");
+    fn descriptions() {
+        assert_eq!(describe(0), "zero");
+        assert_eq!(describe(3), "small odd");
+        assert_eq!(describe(8), "single digit (8)");
+        assert_eq!(describe(-1), "negative");
+        assert_eq!(describe(100), "big");
     }
 
     #[test]
     fn guards() {
-        assert_eq!(cpu_alert(97, 10), "page");
-        assert_eq!(cpu_alert(97, 1), "warn");
-        assert_eq!(cpu_alert(50, 60), "ok");
+        assert_eq!(weather_advice(38, true), "stay indoors");
+        assert_eq!(weather_advice(25, true), "take an umbrella");
+        assert_eq!(weather_advice(5, false), "wear a jacket");
+        assert_eq!(weather_advice(25, false), "enjoy the day");
     }
 }

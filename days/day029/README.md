@@ -11,9 +11,9 @@
 - Collect characters back into a String: `.chars().map(..).collect::<String>()`.
 
 ## Code in `main.rs`
-- `log_line` builds a syslog-style line with `push`, `push_str` and `+=`.
+- `log_line` builds a log line with `push`, `push_str` and `+=`.
 - `mask` hides all but the last 4 characters, counting characters, not bytes.
-- `slug` turns a name into `kebab-case`.
+- `slug` turns a title into `kebab-case`.
 
 ## Exercise
 Write `word_counts(text) -> Vec<(String, usize)>`: lowercase, split on anything that isn't a letter or digit, count, then sort by count (highest first) and word.

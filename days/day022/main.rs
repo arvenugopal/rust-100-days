@@ -5,17 +5,17 @@
 use std::collections::VecDeque;
 
 #[derive(Debug, PartialEq)]
-pub enum Alarm {
-    Critical(String),
-    Minor(String),
-    Cleared,
+pub enum Notice {
+    Urgent(String),
+    Normal(String),
+    Done,
 }
 
-/// Count critical alarms with `if let`.
-pub fn critical_count(alarms: &[Alarm]) -> usize {
+/// Count urgent notices with `if let`.
+pub fn urgent_count(notices: &[Notice]) -> usize {
     let mut n = 0;
-    for a in alarms {
-        if let Alarm::Critical(_) = a {
+    for a in notices {
+        if let Notice::Urgent(_) = a {
             n += 1;
         }
     }
@@ -32,39 +32,39 @@ pub fn run_jobs(mut stack: Vec<&str>) -> Vec<String> {
 }
 
 /// `let else`: bind the value or return early.
-pub fn hostname_from(line: &str) -> String {
-    let Some(name) = line.strip_prefix("hostname ") else {
+pub fn name_from(line: &str) -> String {
+    let Some(name) = line.strip_prefix("name: ") else {
         return "unknown".to_string();
     };
     name.trim().to_string()
 }
 
-/// Exercise: work through a queue of hosts with `while let`. A host that fails goes to the
+/// Exercise: work through a queue of tasks with `while let`. A task that fails goes to the
 /// back of the queue until it has had `max_tries`. Returns (succeeded, gave_up), in order.
 pub fn retry_queue(
-    hosts: &[&str],
+    tasks: &[&str],
     max_tries: u32,
     succeeds_on_try: fn(&str, u32) -> bool,
 ) -> (Vec<String>, Vec<String>) {
-    let mut queue: VecDeque<(String, u32)> = hosts.iter().map(|h| (h.to_string(), 1)).collect();
+    let mut queue: VecDeque<(String, u32)> = tasks.iter().map(|h| (h.to_string(), 1)).collect();
     let (mut ok, mut failed) = (Vec::new(), Vec::new());
-    while let Some((host, attempt)) = queue.pop_front() {
-        if succeeds_on_try(&host, attempt) {
-            ok.push(host);
+    while let Some((task, attempt)) = queue.pop_front() {
+        if succeeds_on_try(&task, attempt) {
+            ok.push(task);
         } else if attempt < max_tries {
-            queue.push_back((host, attempt + 1));
+            queue.push_back((task, attempt + 1));
         } else {
-            failed.push(host);
+            failed.push(task);
         }
     }
     (ok, failed)
 }
 
-/// Test double: "flaky" hosts succeed on their second try, "dead" ones never.
-pub fn fake_ping(host: &str, attempt: u32) -> bool {
-    if host.starts_with("dead") {
+/// Test double: "flaky" tasks succeed on their second try, "broken" ones never.
+pub fn fake_run(task: &str, attempt: u32) -> bool {
+    if task.starts_with("broken") {
         false
-    } else if host.starts_with("flaky") {
+    } else if task.starts_with("flaky") {
         attempt >= 2
     } else {
         true
@@ -72,21 +72,21 @@ pub fn fake_ping(host: &str, attempt: u32) -> bool {
 }
 
 fn main() {
-    let alarms = vec![
-        Alarm::Critical("PSU 2 failed".into()),
-        Alarm::Minor("fan speed high".into()),
-        Alarm::Cleared,
-        Alarm::Critical("BGP down".into()),
+    let notices = vec![
+        Notice::Urgent("pay electricity bill".into()),
+        Notice::Normal("library book due Friday".into()),
+        Notice::Done,
+        Notice::Urgent("renew passport".into()),
     ];
-    println!("critical alarms: {}", critical_count(&alarms));
-    if let Some(Alarm::Critical(msg)) = alarms.first() {
-        println!("first alarm is critical: {msg}");
+    println!("urgent notices: {}", urgent_count(&notices));
+    if let Some(Notice::Urgent(msg)) = notices.first() {
+        println!("first notice is urgent: {msg}");
     }
-    println!("{:?}", run_jobs(vec!["backup", "patch", "reboot"]));
-    println!("{}", hostname_from("hostname core-sw-01"));
+    println!("{:?}", run_jobs(vec!["wash", "dry", "fold"]));
+    println!("{}", name_from("name: Asha"));
     println!(
         "{:?}",
-        retry_queue(&["web-01", "flaky-02", "dead-03"], 3, fake_ping)
+        retry_queue(&["email", "flaky-upload", "broken-print"], 3, fake_run)
     );
 }
 
@@ -95,10 +95,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn counts_critical() {
-        let a = vec![Alarm::Critical("x".into()), Alarm::Cleared];
-        assert_eq!(critical_count(&a), 1);
-        assert_eq!(Alarm::Minor("y".into()), Alarm::Minor("y".into()));
+    fn counts_urgent() {
+        let a = vec![Notice::Urgent("x".into()), Notice::Done];
+        assert_eq!(urgent_count(&a), 1);
+        assert_eq!(Notice::Normal("y".into()), Notice::Normal("y".into()));
     }
 
     #[test]
@@ -108,16 +108,16 @@ mod tests {
 
     #[test]
     fn let_else() {
-        assert_eq!(hostname_from("hostname edge-1"), "edge-1");
-        assert_eq!(hostname_from("interface eth0"), "unknown");
+        assert_eq!(name_from("name: Ravi"), "Ravi");
+        assert_eq!(name_from("age: 3"), "unknown");
     }
 
     #[test]
     fn retry_queue_requeues_then_gives_up() {
-        let (ok, failed) = retry_queue(&["web-01", "flaky-02", "dead-03"], 3, fake_ping);
-        assert_eq!(ok, vec!["web-01", "flaky-02"]);
-        assert_eq!(failed, vec!["dead-03"]);
-        let (ok, failed) = retry_queue(&["flaky-1"], 1, fake_ping);
+        let (ok, failed) = retry_queue(&["email", "flaky-upload", "broken-print"], 3, fake_run);
+        assert_eq!(ok, vec!["email", "flaky-upload"]);
+        assert_eq!(failed, vec!["broken-print"]);
+        let (ok, failed) = retry_queue(&["flaky-1"], 1, fake_run);
         assert!(ok.is_empty());
         assert_eq!(failed, vec!["flaky-1"]);
     }

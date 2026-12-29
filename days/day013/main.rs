@@ -29,13 +29,13 @@ pub fn email_domain(email: &str) -> Option<&str> {
 }
 
 fn main() {
-    let cmd = String::from("show ip route");
+    let cmd = String::from("hello rust world");
     let w = first_word(&cmd); // &String coerces to &str
     println!("first word: {w}");
-    println!("literal works too: {}", first_word("ping 8.8.8.8"));
+    println!("literal works too: {}", first_word("cargo build"));
 
-    println!("{:?}", key_value(" mtu = 9000 "));
-    println!("{:?}", email_domain("noc@example.net"));
+    println!("{:?}", key_value(" theme = dark "));
+    println!("{:?}", email_domain("support@example.com"));
 
     let city = "Chennai";
     println!("bytes {} chars {}", city.len(), city.chars().count());
@@ -50,20 +50,20 @@ mod tests {
 
     #[test]
     fn first_words() {
-        assert_eq!(first_word("show ip route"), "show");
-        assert_eq!(first_word("reload"), "reload");
+        assert_eq!(first_word("hello rust world"), "hello");
+        assert_eq!(first_word("ls"), "ls");
         assert_eq!(first_word(""), "");
     }
 
     #[test]
     fn key_values() {
-        assert_eq!(key_value(" mtu = 9000 "), Some(("mtu", "9000")));
+        assert_eq!(key_value(" theme = dark "), Some(("theme", "dark")));
         assert_eq!(key_value("no equals"), None);
     }
 
     #[test]
     fn email_domains() {
-        assert_eq!(email_domain("noc@example.net"), Some("example.net"));
+        assert_eq!(email_domain("support@example.com"), Some("example.com"));
         assert_eq!(email_domain("bad"), None);
         assert_eq!(email_domain("bad@"), None);
     }

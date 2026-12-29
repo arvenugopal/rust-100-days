@@ -2,11 +2,10 @@
 // `let` bindings are immutable unless marked `mut`. The compiler refuses to
 // change an immutable value, so state only changes where you said it could.
 
-/// Count how many attempts it takes until `succeeds_on` (1-based), up to `max_retries`.
-/// Returns the number of attempts made.
-pub fn attempts_until_success(succeeds_on: u32, max_retries: u32) -> u32 {
+/// Count how many attempts it takes until `succeeds_on` (1-based), up to `max_tries`.
+pub fn attempts_until_success(succeeds_on: u32, max_tries: u32) -> u32 {
     let mut attempts = 0; // must be mut: it changes in the loop
-    while attempts < max_retries {
+    while attempts < max_tries {
         attempts += 1;
         if attempts == succeeds_on {
             break;
@@ -15,27 +14,24 @@ pub fn attempts_until_success(succeeds_on: u32, max_retries: u32) -> u32 {
     attempts
 }
 
-/// Exercise: total bytes across packets, using a mutable accumulator.
-pub fn total_bytes(packet_sizes: &[u32]) -> u64 {
+/// Exercise: add up a list of numbers with one mutable accumulator.
+pub fn sum(values: &[u32]) -> u64 {
     let mut total: u64 = 0;
-    for size in packet_sizes {
-        total += u64::from(*size);
+    for v in values {
+        total += u64::from(*v);
     }
     total
 }
 
 fn main() {
-    let host = "10.0.0.1"; // immutable: never reassigned
-    let mut port = 8080;
-    println!("first try {host}:{port}");
-    port = 8443; // allowed because `port` is mut
-    println!("then {host}:{port}");
+    let name = "Asha"; // immutable: never reassigned
+    let mut score = 10;
+    println!("{name} starts with {score}");
+    score += 5; // allowed because `score` is mut
+    println!("{name} now has {score}");
 
-    let tries = attempts_until_success(3, 5);
-    println!("succeeded after {tries} attempts");
-
-    let bytes = total_bytes(&[1500, 1500, 64]);
-    println!("total bytes: {bytes}");
+    println!("succeeded after {} attempts", attempts_until_success(3, 5));
+    println!("sum = {}", sum(&[4, 8, 15, 16, 23, 42]));
 }
 
 #[cfg(test)]
@@ -48,15 +44,15 @@ mod tests {
     }
 
     #[test]
-    fn gives_up_at_max_retries() {
+    fn gives_up_at_max_tries() {
         assert_eq!(attempts_until_success(10, 4), 4);
     }
 
     #[test]
-    fn sums_packet_sizes() {
-        assert_eq!(total_bytes(&[1500, 1500, 64]), 3064);
-        assert_eq!(total_bytes(&[]), 0);
+    fn sums() {
+        assert_eq!(sum(&[4, 8, 15, 16, 23, 42]), 108);
+        assert_eq!(sum(&[]), 0);
         // u64 accumulator: no overflow even past u32::MAX
-        assert_eq!(total_bytes(&[u32::MAX, 1]), 4_294_967_296);
+        assert_eq!(sum(&[u32::MAX, 1]), 4_294_967_296);
     }
 }

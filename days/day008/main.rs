@@ -2,15 +2,15 @@
 // `loop` runs until `break` and can return a value. `while` checks a condition.
 // `for` walks a range or an iterator, which is what you use most of the time.
 
-/// Exponential backoff delays in ms: base, base*2, base*4 ... capped at `max_ms`.
-pub fn backoff_schedule(base_ms: u64, max_ms: u64, attempts: usize) -> Vec<u64> {
-    let mut delays = Vec::new();
-    let mut delay = base_ms;
-    while delays.len() < attempts {
-        delays.push(delay.min(max_ms));
-        delay = delay.saturating_mul(2);
+/// Doubling delays: base, base*2, base*4 ... capped at `max`.
+pub fn doubling(base: u64, max: u64, count: usize) -> Vec<u64> {
+    let mut out = Vec::new();
+    let mut value = base;
+    while out.len() < count {
+        out.push(value.min(max));
+        value = value.saturating_mul(2);
     }
-    delays
+    out
 }
 
 /// `loop` with a value: the first attempt number at which `ok(attempt)` is true.
@@ -27,32 +27,29 @@ pub fn first_success(max: u32, ok: fn(u32) -> bool) -> Option<u32> {
     }
 }
 
-/// Exercise: first free port in [start, end] that is not in `used`.
-/// Written as a plain `for` on purpose; the iterator form `(start..=end).find(..)` comes on Day 40.
+/// Exercise: the first free seat number in [1, count] that is not taken.
+/// Written as a plain `for` on purpose; the iterator form `(1..=count).find(..)` comes on Day 40.
 #[allow(clippy::manual_find)]
-pub fn first_free_port(start: u16, end: u16, used: &[u16]) -> Option<u16> {
-    for port in start..=end {
-        if !used.contains(&port) {
-            return Some(port);
+pub fn first_free_seat(count: u32, taken: &[u32]) -> Option<u32> {
+    for seat in 1..=count {
+        if !taken.contains(&seat) {
+            return Some(seat);
         }
     }
     None
 }
 
 fn main() {
-    println!("backoff: {:?}", backoff_schedule(100, 2_000, 6));
+    println!("doubling: {:?}", doubling(100, 2_000, 6));
     println!("first success: {:?}", first_success(5, |n| n == 3));
-    println!(
-        "free port: {:?}",
-        first_free_port(8000, 8005, &[8000, 8001, 8003])
-    );
+    println!("free seat: {:?}", first_free_seat(10, &[1, 2, 4]));
 
     // Labelled break leaves the outer loop from inside the inner one.
-    'racks: for rack in 1..=3 {
-        for slot in 1..=4 {
-            if rack == 2 && slot == 3 {
-                println!("found spare slot at rack {rack} slot {slot}");
-                break 'racks;
+    'rows: for row in 1..=3 {
+        for col in 1..=4 {
+            if row * col == 6 {
+                println!("found 6 at row {row} col {col}");
+                break 'rows;
             }
         }
     }
@@ -63,12 +60,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn backoff_doubles_and_caps() {
+    fn doubles_and_caps() {
         assert_eq!(
-            backoff_schedule(100, 1_000, 6),
+            doubling(100, 1_000, 6),
             vec![100, 200, 400, 800, 1_000, 1_000]
         );
-        assert!(backoff_schedule(100, 1_000, 0).is_empty());
+        assert!(doubling(100, 1_000, 0).is_empty());
     }
 
     #[test]
@@ -78,8 +75,8 @@ mod tests {
     }
 
     #[test]
-    fn free_ports() {
-        assert_eq!(first_free_port(8000, 8005, &[8000, 8001]), Some(8002));
-        assert_eq!(first_free_port(8000, 8001, &[8000, 8001]), None);
+    fn free_seats() {
+        assert_eq!(first_free_seat(10, &[1, 2]), Some(3));
+        assert_eq!(first_free_seat(2, &[1, 2]), None);
     }
 }

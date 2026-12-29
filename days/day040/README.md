@@ -8,15 +8,15 @@
 - Implement `Iterator` and you get every adapter for free: `map`, `filter`, `take`, `skip`, `enumerate`, `zip`, `sum`, `count`, `collect`, and more.
 - Iterators are **lazy**: building a chain does nothing until something consumes it.
 - `type Item = [u8; 4];` declares what the iterator yields (an **associated type**).
-- Watch the edges: here, stopping after the last address without overflowing past `255.255.255.255`.
+- Watch the edges: here, `Fibonacci` stops at the last value that fits in a `u64` instead of overflowing.
 
 ## Code in `main.rs`
-- `HostRange` yields every IPv4 address between two addresses, crossing octet boundaries.
-- `main` filters out network and broadcast addresses, takes three, and collects them.
-- `Backoff` is a second iterator for retry delays.
+- `Fibonacci` yields 0, 1, 1, 2, 3 ... and ends cleanly using `checked_add` and `?` on an `Option` field.
+- `main` takes the first ten, sums the even terms under four million with `take_while` and `filter`, and counts how many terms fit.
+- `Countdown` is a second, simpler iterator.
 
 ## Exercise
-Write `Backoff::new(base, max)` as an iterator that yields `base, base*2, base*4, ..` and stops before going over `max`. Then use `.sum()` on it to get the total wait.
+Write `Countdown::from(n)` as an iterator that yields `n, n-1, .. 1` and then stops. Check that `Countdown::from(4).sum::<u32>()` is 10.
 
 ## Run it
 ```bash

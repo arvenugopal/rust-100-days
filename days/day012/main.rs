@@ -3,13 +3,13 @@
 // exists, nothing else may read or write that value. That rule stops data races
 // at compile time.
 
-/// Add a VLAN to the list if it isn't there yet. Returns true if it was added.
-pub fn add_vlan(vlans: &mut Vec<u16>, id: u16) -> bool {
-    if vlans.contains(&id) {
+/// Add a tag to the list if it isn't there yet, keeping it sorted. Returns true if added.
+pub fn add_tag(tags: &mut Vec<String>, tag: &str) -> bool {
+    if tags.iter().any(|t| t == tag) {
         return false;
     }
-    vlans.push(id);
-    vlans.sort();
+    tags.push(tag.to_string());
+    tags.sort();
     true
 }
 
@@ -18,36 +18,32 @@ pub fn bump(counter: &mut u64, by: u64) {
     *counter += by; // `*` dereferences: change the value the reference points at
 }
 
-/// Exercise: lowercase and trim every hostname in place, then remove duplicates.
-pub fn normalise_all(hosts: &mut Vec<String>) {
-    for h in hosts.iter_mut() {
-        *h = h.trim().to_lowercase();
+/// Exercise: trim and lowercase every name in place, then remove duplicates.
+pub fn normalise_all(names: &mut Vec<String>) {
+    for n in names.iter_mut() {
+        *n = n.trim().to_lowercase();
     }
-    hosts.sort();
-    hosts.dedup();
+    names.sort();
+    names.dedup();
 }
 
 fn main() {
-    let mut vlans = vec![10, 20];
-    add_vlan(&mut vlans, 15);
-    add_vlan(&mut vlans, 20); // already there
-    println!("vlans {vlans:?}");
+    let mut tags = vec!["rust".to_string(), "web".to_string()];
+    add_tag(&mut tags, "cli");
+    add_tag(&mut tags, "web"); // already there
+    println!("tags {tags:?}");
 
-    let mut drops = 0;
-    bump(&mut drops, 3);
-    bump(&mut drops, 2);
-    println!("drops {drops}");
+    let mut visits = 0;
+    bump(&mut visits, 3);
+    bump(&mut visits, 2);
+    println!("visits {visits}");
 
-    let mut hosts = vec![
-        " Web-01 ".to_string(),
-        "web-01".to_string(),
-        "DB-01".to_string(),
-    ];
-    normalise_all(&mut hosts);
-    println!("hosts {hosts:?}");
+    let mut names = vec![" Asha ".to_string(), "asha".to_string(), "RAVI".to_string()];
+    normalise_all(&mut names);
+    println!("names {names:?}");
 
-    // let r1 = &mut hosts;
-    // let r2 = &mut hosts; // error[E0499]: cannot borrow `hosts` as mutable more than once
+    // let r1 = &mut names;
+    // let r2 = &mut names; // error[E0499]: cannot borrow `names` as mutable more than once
     // r1.push("x".into());
 }
 
@@ -56,11 +52,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn adds_unique_sorted_vlans() {
-        let mut v = vec![10, 20];
-        assert!(add_vlan(&mut v, 15));
-        assert!(!add_vlan(&mut v, 20));
-        assert_eq!(v, vec![10, 15, 20]);
+    fn adds_unique_sorted_tags() {
+        let mut v = vec!["b".to_string(), "c".to_string()];
+        assert!(add_tag(&mut v, "a"));
+        assert!(!add_tag(&mut v, "c"));
+        assert_eq!(v, vec!["a", "b", "c"]);
     }
 
     #[test]
@@ -72,8 +68,8 @@ mod tests {
 
     #[test]
     fn normalises_in_place() {
-        let mut h = vec![" Web-01 ".to_string(), "web-01".into(), "DB-01".into()];
-        normalise_all(&mut h);
-        assert_eq!(h, vec!["db-01", "web-01"]);
+        let mut n = vec![" Asha ".to_string(), "asha".into(), "RAVI".into()];
+        normalise_all(&mut n);
+        assert_eq!(n, vec!["asha", "ravi"]);
     }
 }

@@ -31,19 +31,19 @@ pub fn scope_demo() -> Vec<String> {
 }
 
 fn main() {
-    let log = String::from("boot\nlink up\nready");
+    let log = String::from("line one\nline two\nline three");
     let n = consume_and_count(log);
     // println!("{log}"); // error[E0382]: borrow of moved value: `log`
     println!("{n} lines");
 
-    let host = String::from("edge-01");
-    let host = append_suffix(host, ".dc1"); // moved in, moved back out
-    println!("{host}");
+    let name = String::from("report");
+    let name = append_suffix(name, "_final"); // moved in, moved back out
+    println!("{name}");
 
-    let copy = host.clone(); // explicit deep copy: two owners of two Strings
-    println!("{host} and {copy}");
+    let copy = name.clone(); // explicit deep copy: two owners of two Strings
+    println!("{name} and {copy}");
 
-    println!("{}", make_config_line("mtu", "9000"));
+    println!("{}", make_config_line("theme", "dark"));
     for e in scope_demo() {
         println!("{e}");
     }
@@ -60,12 +60,12 @@ mod tests {
 
     #[test]
     fn ownership_round_trip() {
-        assert_eq!(append_suffix("edge".into(), ".dc1"), "edge.dc1");
+        assert_eq!(append_suffix("report".into(), "_final"), "report_final");
     }
 
     #[test]
     fn config_line() {
-        assert_eq!(make_config_line("mtu", "9000"), "mtu=9000");
+        assert_eq!(make_config_line("theme", "dark"), "theme=dark");
     }
 
     #[test]

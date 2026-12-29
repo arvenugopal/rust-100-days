@@ -34,7 +34,7 @@ Three tools, three jobs:
 | `cargo check` | Type-check without building a binary. The fastest feedback loop |
 | `cargo build` | Debug build into `target/debug/` |
 | `cargo build --release` | Optimised build into `target/release/` |
-| `cargo run` | Build and run. Pass program arguments after `--`: `cargo run -- --port 8080` |
+| `cargo run` | Build and run. Pass program arguments after `--`: `cargo run -- --name Asha` |
 | `cargo run -p day85_ai_agent` | Run one package in a workspace |
 | `cargo test` | Run unit, integration and doc tests |
 | `cargo test parse` | Run only tests whose name contains `parse` |
@@ -105,16 +105,16 @@ tokio = { version = "1", features = ["full"] }
 ```rust
 fn main() {
     let name = "Rust";
-    let port = 8080;
+    let year = 2025;
     println!("Hello, {name}!");              // capture a variable
-    println!("{} listens on {}", name, port); // positional
+    println!("{} turned {} in {}", name, 10, year); // positional
     println!("{:?}", (1, "two"));            // Debug form
     println!("{:#?}", vec![1, 2]);           // pretty Debug
     println!("{:>8}|{:<8}|{:^8}", "r", "l", "c"); // align in 8 columns
     println!("{:.2} {:08.3} {:x} {:b}", 3.14159, 2.5, 255, 5); // decimals, zero pad, hex, binary
     eprintln!("this goes to stderr");
-    let s = format!("{name}:{port}");        // build a String instead of printing
-    assert_eq!(s, "Rust:8080");
+    let s = format!("{name}-{year}");        // build a String instead of printing
+    assert_eq!(s, "Rust-2025");
 }
 ```
 
@@ -148,13 +148,13 @@ static APP_NAME: &str = "noc-agent"; // one fixed memory location for the whole 
 | Kind | Types | Example |
 |---|---|---|
 | Signed integers | `i8 i16 i32 i64 i128 isize` | `let t: i32 = -40;` |
-| Unsigned integers | `u8 u16 u32 u64 u128 usize` | `let port: u16 = 443;` |
+| Unsigned integers | `u8 u16 u32 u64 u128 usize` | `let age: u8 = 29;` |
 | Floats | `f32 f64` | `let ratio = 0.75;` (f64) |
 | Boolean | `bool` | `let up = true;` |
 | Character | `char` (4 bytes, Unicode) | `let ok = '✓';` |
 | Tuple | `(T, U, ...)` | `let ep: (&str, u16) = ("db", 5432);` |
-| Array | `[T; N]` | `let ip: [u8; 4] = [10, 0, 0, 1];` |
-| Slice | `&[T]` | `let first_two = &ip[..2];` |
+| Array | `[T; N]` | `let rgb: [u8; 3] = [255, 128, 0];` |
+| Slice | `&[T]` | `let first_two = &rgb[..2];` |
 | Owned text | `String` | `let s = String::from("hi");` |
 | Borrowed text | `&str` | `let t: &str = "hi";` |
 | Unit (nothing) | `()` | what a function with no return type gives back |
@@ -197,11 +197,11 @@ Rust has no `++` or `--`, and no ternary `a ? b : c`; use `if a { b } else { c }
 ## 8. Functions and expressions (Day 6)
 
 ```rust
-fn usable_hosts(prefix: u8) -> u64 {
-    if prefix > 32 {
+fn average(total: u32, count: u32) -> u32 {
+    if count == 0 {
         return 0;                // early return
     }
-    (1u64 << (32 - prefix)) - 2  // last expression, no semicolon, is the return value
+    total / count                // last expression, no semicolon, is the return value
 }
 
 fn min_max(v: &[i32]) -> (i32, i32) {   // several values come back as a tuple
@@ -216,8 +216,8 @@ Blocks are expressions too: `let y = { let x = 3; x * 2 };` sets `y` to 6.
 ## 9. Control flow (Days 7, 8 and 20)
 
 ```rust
-let rtt = 42;
-let label = if rtt < 20 { "good" } else if rtt < 100 { "fair" } else { "poor" };
+let score = 72;
+let label = if score >= 90 { "A" } else if score >= 60 { "pass" } else { "fail" };
 
 let mut attempt = 0;
 let result = loop {              // loop can return a value with break
@@ -228,7 +228,7 @@ let result = loop {              // loop can return a value with break
 while attempt > 0 { attempt -= 1; }
 
 for i in 0..3 { println!("{i}"); }               // 0, 1, 2
-for (i, host) in ["a", "b"].iter().enumerate() { println!("{i} {host}"); }
+for (i, fruit) in ["apple", "banana"].iter().enumerate() { println!("{i} {fruit}"); }
 
 'outer: for x in 0..10 {
     for y in 0..10 {
@@ -293,15 +293,15 @@ If lifetimes get in the way, returning an owned `String` or `Vec` is often the s
 ## 12. Strings (Days 13 and 29)
 
 ```rust
-let mut s = String::from("show");   // owned, growable, UTF-8
+let mut s = String::from("good");   // owned, growable, UTF-8
 s.push(' ');
-s.push_str("ip route");
-let first = &s[0..4];               // &str slice by byte range ("show")
+s.push_str("morning");
+let first = &s[0..4];               // &str slice by byte range ("good")
 let words: Vec<&str> = s.split_whitespace().collect();
-let has = s.contains("route");
+let has = s.contains("morning");
 let upper = s.to_uppercase();
 let trimmed = "  x  ".trim();
-let (k, v) = "mtu=9000".split_once('=').unwrap();
+let (k, v) = "theme=dark".split_once('=').unwrap();
 for ch in "வணக்கம்".chars() { print!("{ch} "); } // iterate characters, not bytes
 ```
 
@@ -313,30 +313,30 @@ for ch in "வணக்கம்".chars() { print!("{ch} "); } // iterate charac
 
 ```rust
 #[derive(Debug, Clone, PartialEq)]
-struct Link {
-    name: String,
-    capacity_mbps: u64,
-    used_mbps: u64,
+struct Account {
+    owner: String,
+    limit: u64,
+    spent: u64,
 }
 
-impl Link {
-    fn new(name: &str, capacity_mbps: u64) -> Self {   // associated function (constructor)
-        Self { name: name.to_string(), capacity_mbps, used_mbps: 0 }
+impl Account {
+    fn new(owner: &str, limit: u64) -> Self {          // associated function (constructor)
+        Self { owner: owner.to_string(), limit, spent: 0 }
     }
-    fn utilisation(&self) -> f64 {                     // &self: read
-        self.used_mbps as f64 / self.capacity_mbps as f64 * 100.0
+    fn used_percent(&self) -> f64 {                    // &self: read
+        self.spent as f64 / self.limit as f64 * 100.0
     }
-    fn add_flow(&mut self, mbps: u64) {                // &mut self: change
-        self.used_mbps += mbps;
+    fn spend(&mut self, amount: u64) {                 // &mut self: change
+        self.spent += amount;
     }
 }
 
-struct Port(u16);   // tuple struct (newtype)
+struct UserId(u32); // tuple struct (newtype)
 struct DryRun;      // unit struct (marker)
 
-let mut l = Link::new("uplink", 10_000);
-l.add_flow(2_500);
-println!("{:.1}% {l:?}", l.utilisation());
+let mut a = Account::new("asha", 10_000);
+a.spend(2_500);
+println!("{:.1}% {a:?}", a.used_percent());
 ```
 
 ---
@@ -345,25 +345,25 @@ println!("{:.1}% {l:?}", l.utilisation());
 
 ```rust
 enum Event {
-    LinkUp { iface: String },
-    Latency(u32),
-    Heartbeat,
+    SignedUp { name: String },
+    Score(u32),
+    Logout,
 }
 
 fn describe(e: &Event) -> String {
     match e {
-        Event::LinkUp { iface } => format!("{iface} up"),
-        Event::Latency(ms) if *ms > 100 => format!("slow: {ms} ms"),  // guard
-        Event::Latency(ms) => format!("{ms} ms"),
-        Event::Heartbeat => "alive".into(),
+        Event::SignedUp { name } => format!("{name} joined"),
+        Event::Score(n) if *n >= 90 => format!("great: {n}"),   // guard
+        Event::Score(n) => format!("score {n}"),
+        Event::Logout => "bye".into(),
     }
 }
 
-let port: Option<u16> = Some(443);      // Option: a value or nothing; Rust has no null
-if let Some(p) = port { println!("port {p}"); }
-let p = port.unwrap_or(80);
-let doubled = port.map(|p| p * 2);
-let Some(p) = port else { return; };    // let-else: bind or leave early
+let age: Option<u8> = Some(29);          // Option: a value or nothing; Rust has no null
+if let Some(a) = age { println!("age {a}"); }
+let a = age.unwrap_or(18);
+let doubled = age.map(|a| a * 2);
+let Some(a) = age else { return; };      // let-else: bind or leave early
 ```
 
 ---
@@ -373,30 +373,30 @@ let Some(p) = port else { return; };    // let-else: bind or leave early
 ```rust
 use std::num::ParseIntError;
 
-fn parse_port(s: &str) -> Result<u16, ParseIntError> {
-    let n: u16 = s.trim().parse()?;   // ? returns the Err to the caller
+fn parse_age(s: &str) -> Result<u8, ParseIntError> {
+    let n: u8 = s.trim().parse()?;    // ? returns the Err to the caller
     Ok(n)
 }
 
 #[derive(Debug)]
-enum ConfigError {
+enum FormError {
     Missing(String),
-    BadPort(String),
+    BadNumber(String),
 }
 
-fn port_from(line: &str) -> Result<u16, ConfigError> {
-    let (_, v) = line.split_once('=').ok_or(ConfigError::Missing("=".into()))?;
-    v.trim().parse().map_err(|_| ConfigError::BadPort(v.into()))
+fn age_from(line: &str) -> Result<u8, FormError> {
+    let (_, v) = line.split_once('=').ok_or(FormError::Missing("=".into()))?;
+    v.trim().parse().map_err(|_| FormError::BadNumber(v.into()))
 }
 
-match parse_port("8080") {
-    Ok(p) => println!("port {p}"),
-    Err(e) => eprintln!("bad port: {e}"),
+match parse_age("29") {
+    Ok(a) => println!("age {a}"),
+    Err(e) => eprintln!("bad age: {e}"),
 }
 ```
 
 - `unwrap()` and `expect("msg")` panic on `Err`/`None`. Fine in tests and quick tools, not in services.
-- `panic!("...")` is for bugs, not for expected failures like bad input or a closed socket.
+- `panic!("...")` is for bugs, not for expected failures like bad input or a missing file.
 - In applications, the `anyhow` crate gives one error type for everything; in libraries, `thiserror` derives clean custom errors.
 - `fn main() -> Result<(), Box<dyn std::error::Error>>` lets you use `?` in `main`.
 
@@ -430,16 +430,16 @@ Also in `std::collections`: `BTreeMap` (sorted keys), `VecDeque` (queue), `Binar
 ## 17. Iterators and closures (Days 39 to 42)
 
 ```rust
-let latencies = vec![12, 48, 7, 130, 22];
-let slow: Vec<u32> = latencies.iter().copied().filter(|&ms| ms > 40).collect();
-let total: u32 = latencies.iter().sum();
-let max = latencies.iter().max();
-let labels: Vec<String> = latencies.iter().map(|ms| format!("{ms}ms")).collect();
-let any_bad = latencies.iter().any(|&ms| ms > 100);
-let first_bad = latencies.iter().position(|&ms| ms > 100);
+let scores = vec![72, 48, 95, 30, 88];
+let passed: Vec<u32> = scores.iter().copied().filter(|&s| s >= 50).collect();
+let total: u32 = scores.iter().sum();
+let max = scores.iter().max();
+let labels: Vec<String> = scores.iter().map(|s| format!("{s}%")).collect();
+let any_top = scores.iter().any(|&s| s >= 90);
+let first_fail = scores.iter().position(|&s| s < 50);
 
-let threshold = 40;
-let is_slow = |ms: u32| ms > threshold;   // closure: captures `threshold`
+let pass_mark = 50;
+let passes = |s: u32| s >= pass_mark;     // closure: captures `pass_mark`
 ```
 
 `iter()` borrows items, `iter_mut()` borrows them mutably, `into_iter()` takes ownership. Iterators are lazy: nothing runs until `collect`, `sum`, `for` or similar pulls the values.
@@ -481,23 +481,23 @@ Common derivable traits: `Debug`, `Clone`, `Copy`, `PartialEq`, `Eq`, `Hash`, `P
 ## 19. Modules and crates (Days 23 and 24)
 
 ```rust
-mod net {
-    pub struct Endpoint { pub host: String, pub port: u16 }
+mod shop {
+    pub struct Item { pub name: String, pub price: u32 }
 
-    pub fn parse(s: &str) -> Option<Endpoint> {
-        let (h, p) = s.rsplit_once(':')?;
-        Some(Endpoint { host: h.into(), port: p.parse().ok()? })
+    pub fn parse(s: &str) -> Option<Item> {
+        let (n, p) = s.rsplit_once(':')?;
+        Some(Item { name: n.into(), price: p.parse().ok()? })
     }
 
-    fn helper() {}   // private: only visible inside `net`
+    fn helper() {}   // private: only visible inside `shop`
 }
 
-use net::{parse, Endpoint};
+use shop::{parse, Item};
 ```
 
 - Everything is private by default; `pub` makes it visible to the parent module.
 - `mod config;` in `main.rs` loads `src/config.rs` (or `src/config/mod.rs`).
-- Paths: `crate::net::parse` (from the crate root), `super::x` (parent module), `self::x` (this module).
+- Paths: `crate::shop::parse` (from the crate root), `super::x` (parent module), `self::x` (this module).
 - External crates come from `Cargo.toml` and are used by name: `use serde_json::json;`.
 
 ---
@@ -628,7 +628,7 @@ async fn main() {
 }
 ```
 
-`async fn` returns a future that does nothing until it's awaited. A runtime such as **tokio** drives futures: `#[tokio::main] async fn main()`, `tokio::spawn`, `tokio::time::timeout`, `tokio::sync::mpsc`. Use async for many concurrent network calls (LLM APIs, HTTP services); use threads for CPU-heavy work.
+`async fn` returns a future that does nothing until it's awaited. A runtime such as **tokio** drives futures: `#[tokio::main] async fn main()`, `tokio::spawn`, `tokio::time::timeout`, `tokio::sync::mpsc`. Use async for many concurrent web calls and other waiting; use threads for CPU-heavy work.
 
 ---
 
@@ -650,7 +650,7 @@ async fn main() {
 | abstract base class / protocol | `trait` |
 | `for i, x in enumerate(xs)` | `for (i, x) in xs.iter().enumerate()` |
 | `[x * 2 for x in xs if x > 0]` | `xs.iter().filter(\|&&x\| x > 0).map(\|x\| x * 2).collect::<Vec<_>>()` |
-| `f"{name}:{port}"` | `format!("{name}:{port}")` |
+| `f"{name}-{year}"` | `format!("{name}-{year}")` |
 | `with open(p) as f:` | `std::fs::read_to_string(p)?` (files close when dropped) |
 | `json.loads(s)` | `serde_json::from_str(s)?` |
 | `asyncio` | `tokio` |

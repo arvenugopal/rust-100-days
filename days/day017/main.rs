@@ -5,92 +5,91 @@
 //   self       take ownership (consume it)
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct Link {
-    pub name: String,
-    pub capacity_mbps: u64,
-    pub used_mbps: u64,
+pub struct Account {
+    pub owner: String,
+    pub balance: i64, // in paise or cents, so no float rounding
 }
 
-impl Link {
+impl Account {
     /// &self: read-only.
-    pub fn utilisation(&self) -> f64 {
-        if self.capacity_mbps == 0 {
-            return 0.0;
+    pub fn is_overdrawn(&self) -> bool {
+        self.balance < 0
+    }
+
+    /// Exercise: can `amount` be withdrawn while keeping at least `min_balance`?
+    pub fn can_withdraw(&self, amount: i64, min_balance: i64) -> bool {
+        amount > 0 && self.balance - amount >= min_balance
+    }
+
+    /// &mut self: change the account.
+    pub fn deposit(&mut self, amount: i64) {
+        self.balance += amount;
+    }
+
+    pub fn withdraw(&mut self, amount: i64) -> bool {
+        if self.can_withdraw(amount, 0) {
+            self.balance -= amount;
+            true
+        } else {
+            false
         }
-        self.used_mbps as f64 / self.capacity_mbps as f64 * 100.0
     }
 
-    pub fn headroom(&self) -> u64 {
-        self.capacity_mbps.saturating_sub(self.used_mbps)
-    }
-
-    /// Exercise: can a new flow of `mbps` fit without passing `max_percent` utilisation?
-    pub fn can_fit(&self, mbps: u64, max_percent: f64) -> bool {
-        let after = (self.used_mbps + mbps) as f64 / self.capacity_mbps as f64 * 100.0;
-        self.capacity_mbps > 0 && after <= max_percent
-    }
-
-    /// &mut self: change the link's state.
-    pub fn add_flow(&mut self, mbps: u64) {
-        self.used_mbps += mbps;
-    }
-
-    /// self: consume the link and turn it into a report line.
-    pub fn into_report(self) -> String {
-        format!(
-            "{}: {:.1}% used, {} Mbps free",
-            self.name,
-            self.utilisation(),
-            self.headroom()
-        )
+    /// self: consume the account and turn it into a closing statement.
+    pub fn close(self) -> String {
+        format!("{} closed with {}", self.owner, self.balance)
     }
 }
 
 fn main() {
-    let mut uplink = Link {
-        name: "uplink-1".into(),
-        capacity_mbps: 10_000,
-        used_mbps: 6_000,
+    let mut acc = Account {
+        owner: "Asha".into(),
+        balance: 1_000,
     };
-    println!("{:.1}% used", uplink.utilisation()); // auto-borrows &uplink
-    println!("fit 2000 under 80%? {}", uplink.can_fit(2_000, 80.0));
-    uplink.add_flow(2_000); // auto-borrows &mut uplink
-    println!("fit 500 more under 80%? {}", uplink.can_fit(500, 80.0));
-    let report = uplink.into_report(); // uplink moved; can't use it after this
-    println!("{report}");
+    println!("overdrawn? {}", acc.is_overdrawn()); // auto-borrows &acc
+    acc.deposit(500); // auto-borrows &mut acc
+    println!("withdraw 2000: {}", acc.withdraw(2_000));
+    println!("withdraw 1200: {}", acc.withdraw(1_200));
+    println!(
+        "can withdraw 200 keeping 100? {}",
+        acc.can_withdraw(200, 100)
+    );
+    let statement = acc.close(); // acc moved; can't use it after this
+    println!("{statement}");
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn link(cap: u64, used: u64) -> Link {
-        Link {
-            name: "l".into(),
-            capacity_mbps: cap,
-            used_mbps: used,
+    fn account(balance: i64) -> Account {
+        Account {
+            owner: "t".into(),
+            balance,
         }
     }
 
     #[test]
     fn reads() {
-        let l = link(1000, 250);
-        assert_eq!(l.utilisation(), 25.0);
-        assert_eq!(l.headroom(), 750);
+        assert!(account(-1).is_overdrawn());
+        assert!(!account(0).is_overdrawn());
     }
 
     #[test]
-    fn fits() {
-        let l = link(1000, 700);
-        assert!(l.can_fit(100, 80.0));
-        assert!(!l.can_fit(101, 80.0));
-        assert!(!link(0, 0).can_fit(1, 80.0));
+    fn withdraw_rules() {
+        let a = account(1_000);
+        assert!(a.can_withdraw(900, 100));
+        assert!(!a.can_withdraw(901, 100));
+        assert!(!a.can_withdraw(0, 0));
+        assert!(!a.can_withdraw(-5, 0));
     }
 
     #[test]
     fn mutates_then_consumes() {
-        let mut l = link(1000, 0);
-        l.add_flow(500);
-        assert_eq!(l.into_report(), "l: 50.0% used, 500 Mbps free");
+        let mut a = account(100);
+        a.deposit(50);
+        assert!(!a.withdraw(500));
+        assert!(a.withdraw(150));
+        assert_eq!(a.close(), "t closed with 0");
     }
 }

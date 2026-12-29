@@ -57,34 +57,41 @@ impl Tool for WordCount {
     }
 }
 
-/// Exercise: a Hostname tool that only overrides `run`, and fails for text with spaces.
-pub struct Hostname;
+/// Exercise: a TitleCase tool that only overrides `run`: "hello rust" -> "Hello Rust".
+pub struct TitleCase;
 
-impl Tool for Hostname {
+impl Tool for TitleCase {
     fn name(&self) -> &str {
-        "hostname"
+        "title_case"
     }
     fn run(&self, input: &str) -> Result<String, String> {
-        let h = input.trim();
-        if h.contains(char::is_whitespace) {
-            Err("hostname cannot contain spaces".into())
-        } else {
-            Ok(h.to_lowercase())
-        }
+        let words: Vec<String> = input
+            .split_whitespace()
+            .map(|w| {
+                let mut chars = w.chars();
+                match chars.next() {
+                    Some(first) => {
+                        first.to_uppercase().collect::<String>() + &chars.as_str().to_lowercase()
+                    }
+                    None => String::new(),
+                }
+            })
+            .collect();
+        Ok(words.join(" "))
     }
 }
 
 fn main() {
-    let tools: Vec<Box<dyn Tool>> = vec![Box::new(Upper), Box::new(WordCount), Box::new(Hostname)];
+    let tools: Vec<Box<dyn Tool>> = vec![Box::new(Upper), Box::new(WordCount), Box::new(TitleCase)];
     for t in &tools {
         println!("{}: {}", t.name(), t.description());
     }
-    println!("{:?}", tools[0].call("show ip route"));
+    println!("{:?}", tools[0].call("hello rust"));
     println!(
         "{:?}",
         tools[1].call("this sentence is far too long for the tool")
     );
-    println!("{:?}", tools[2].call("  Core-01 "));
+    println!("{:?}", tools[2].call("  the quick BROWN fox "));
     println!("{:?}", tools[2].call("   "));
 }
 
@@ -114,8 +121,11 @@ mod tests {
     }
 
     #[test]
-    fn hostname_tool() {
-        assert_eq!(Hostname.call(" Edge-1 "), Ok("edge-1".into()));
-        assert!(Hostname.call("edge 1").is_err());
+    fn title_case_tool() {
+        assert_eq!(
+            TitleCase.call(" hello  RUST world "),
+            Ok("Hello Rust World".into())
+        );
+        assert!(TitleCase.call("   ").is_err());
     }
 }

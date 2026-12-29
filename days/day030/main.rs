@@ -5,70 +5,66 @@
 
 use std::collections::HashMap;
 
-/// Count log lines per level ("ERROR", "WARN", ...), using the first word of each line.
-pub fn count_levels(log: &str) -> HashMap<String, usize> {
+/// Count how often each word appears.
+pub fn word_count(text: &str) -> HashMap<String, usize> {
     let mut counts = HashMap::new();
-    for line in log.lines() {
-        if let Some(level) = line.split_whitespace().next() {
-            *counts.entry(level.to_string()).or_insert(0) += 1;
-        }
+    for w in text.split_whitespace() {
+        *counts.entry(w.to_lowercase()).or_insert(0) += 1;
     }
     counts
 }
 
-/// Group hosts by site: "sg-web-01" goes under "sg".
-pub fn group_by_site<'a>(hosts: &[&'a str]) -> HashMap<&'a str, Vec<&'a str>> {
-    let mut groups: HashMap<&str, Vec<&str>> = HashMap::new();
-    for h in hosts {
-        let site = h.split('-').next().unwrap_or("unknown");
-        groups.entry(site).or_default().push(h);
+/// Group names by their first letter: "Asha" goes under 'a'.
+pub fn group_by_letter<'a>(names: &[&'a str]) -> HashMap<char, Vec<&'a str>> {
+    let mut groups: HashMap<char, Vec<&str>> = HashMap::new();
+    for n in names {
+        if let Some(c) = n.chars().next() {
+            groups.entry(c.to_ascii_lowercase()).or_default().push(n);
+        }
     }
     groups
 }
 
-/// Exercise: build an ARP-style table from "ip mac" lines. A later line for the same IP
-/// replaces the earlier MAC. Return the IPs whose MAC changed.
-pub fn arp_table(lines: &[&str]) -> (HashMap<String, String>, Vec<String>) {
-    let mut table = HashMap::new();
+/// Exercise: build a phone book from "name number" lines. A later line for the same
+/// name replaces the earlier number. Return the names whose number changed.
+pub fn phone_book(lines: &[&str]) -> (HashMap<String, String>, Vec<String>) {
+    let mut book = HashMap::new();
     let mut changed = Vec::new();
     for line in lines {
         let mut parts = line.split_whitespace();
-        let (Some(ip), Some(mac)) = (parts.next(), parts.next()) else {
+        let (Some(name), Some(number)) = (parts.next(), parts.next()) else {
             continue;
         };
-        let mac = mac.to_lowercase();
-        match table.insert(ip.to_string(), mac.clone()) {
-            Some(old) if old != mac => changed.push(ip.to_string()),
+        match book.insert(name.to_string(), number.to_string()) {
+            Some(old) if old != number => changed.push(name.to_string()),
             _ => {}
         }
     }
-    (table, changed)
+    (book, changed)
 }
 
 fn main() {
-    let log = "ERROR disk full\nWARN cpu high\nERROR link down\nINFO ok";
-    let counts = count_levels(log);
-    println!("errors: {}", counts.get("ERROR").copied().unwrap_or(0));
-    println!("has DEBUG: {}", counts.contains_key("DEBUG"));
+    let counts = word_count("the cat sat on the mat The end");
+    println!(
+        "'the' appears {} times",
+        counts.get("the").copied().unwrap_or(0)
+    );
+    println!("has 'dog': {}", counts.contains_key("dog"));
 
-    let groups = group_by_site(&["sg-web-01", "my-db-01", "sg-db-02"]);
-    let mut sites: Vec<_> = groups.keys().collect();
-    sites.sort();
-    for s in sites {
-        println!("{s}: {:?}", groups[s]);
+    let groups = group_by_letter(&["Asha", "Ravi", "Arun", "Meena"]);
+    let mut letters: Vec<_> = groups.keys().collect();
+    letters.sort();
+    for c in letters {
+        println!("{c}: {:?}", groups[c]);
     }
 
-    let (table, changed) = arp_table(&[
-        "10.0.0.1 AA:BB:CC:00:00:01",
-        "10.0.0.2 aa:bb:cc:00:00:02",
-        "10.0.0.1 aa:bb:cc:00:00:99",
-    ]);
-    println!("{} entries, changed: {changed:?}", table.len());
+    let (book, changed) = phone_book(&["Asha 98400", "Ravi 98411", "Asha 90000"]);
+    println!("{} entries, changed: {changed:?}", book.len());
 
-    let mut ports: HashMap<&str, u16> = HashMap::from([("ssh", 22), ("https", 443)]);
-    ports.remove("ssh");
-    for (name, port) in &ports {
-        println!("{name} -> {port}");
+    let mut prices: HashMap<&str, u32> = HashMap::from([("tea", 20), ("coffee", 35)]);
+    prices.remove("tea");
+    for (item, price) in &prices {
+        println!("{item} -> {price}");
     }
 }
 
@@ -78,28 +74,22 @@ mod tests {
 
     #[test]
     fn counts() {
-        let c = count_levels("ERROR a\nERROR b\nWARN c\n\n");
-        assert_eq!(c["ERROR"], 2);
-        assert_eq!(c.get("INFO"), None);
+        let c = word_count("a b A c");
+        assert_eq!(c["a"], 2);
+        assert_eq!(c.get("z"), None);
     }
 
     #[test]
     fn groups() {
-        let g = group_by_site(&["sg-a", "my-b", "sg-c"]);
-        assert_eq!(g["sg"], vec!["sg-a", "sg-c"]);
+        let g = group_by_letter(&["Asha", "Ravi", "arun", ""]);
+        assert_eq!(g[&'a'], vec!["Asha", "arun"]);
         assert_eq!(g.len(), 2);
     }
 
     #[test]
-    fn arp_changes() {
-        let (t, changed) = arp_table(&[
-            "1.1.1.1 AA",
-            "2.2.2.2 bb",
-            "1.1.1.1 aa",
-            "1.1.1.1 cc",
-            "bad",
-        ]);
-        assert_eq!(t["1.1.1.1"], "cc");
-        assert_eq!(changed, vec!["1.1.1.1"]); // AA -> aa is the same MAC
+    fn phone_changes() {
+        let (b, changed) = phone_book(&["a 1", "b 2", "a 1", "a 3", "bad"]);
+        assert_eq!(b["a"], "3");
+        assert_eq!(changed, vec!["a"]); // "a 1" twice is not a change
     }
 }

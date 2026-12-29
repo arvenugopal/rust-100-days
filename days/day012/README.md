@@ -10,12 +10,12 @@
 - A borrow ends after its last use, not at the end of the block, so short borrows rarely clash.
 
 ## Code in `main.rs`
-- `add_vlan(&mut vlans, 15)` inserts only if missing and keeps the list sorted.
-- `bump(&mut drops, 3)` changes a number through a reference.
-- `normalise_all(&mut hosts)` trims and lowercases every hostname in place, then removes duplicates.
+- `add_tag(&mut tags, "cli")` inserts only if missing and keeps the list sorted.
+- `bump(&mut visits, 3)` changes a number through a reference.
+- `normalise_all(&mut names)` trims and lowercases every name in place, then removes duplicates.
 
 ## Exercise
-Write `normalise_all(hosts: &mut Vec<String>)` so `[" Web-01 ", "web-01", "DB-01"]` becomes `["db-01", "web-01"]`. Then uncomment the two `&mut hosts` lines in `main` and read error E0499.
+Write `normalise_all(names: &mut Vec<String>)` so `[" Asha ", "asha", "RAVI"]` becomes `["asha", "ravi"]`. Then uncomment the two `&mut names` lines in `main` and read error E0499.
 
 Hint: `sort()` then `dedup()` removes duplicates that sit next to each other.
 

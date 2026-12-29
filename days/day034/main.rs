@@ -5,116 +5,101 @@
 
 use std::fmt;
 
-pub trait HealthCheck {
+pub trait Shape {
     fn name(&self) -> String;
-    /// Returns Ok(detail) when healthy, Err(reason) when not.
-    fn check(&self) -> Result<String, String>;
+    fn area(&self) -> f64;
+    fn perimeter(&self) -> f64;
 }
 
-pub struct TcpCheck {
-    pub host: String,
-    pub port: u16,
-    pub reachable: bool, // stands in for a real connect() in this lesson
+pub struct Circle {
+    pub radius: f64,
 }
 
-pub struct DiskCheck {
-    pub mount: String,
-    pub used_percent: u8,
-    pub limit: u8,
+pub struct Rectangle {
+    pub width: f64,
+    pub height: f64,
 }
 
-impl HealthCheck for TcpCheck {
+impl Shape for Circle {
     fn name(&self) -> String {
-        format!("tcp {}:{}", self.host, self.port)
+        format!("circle r={}", self.radius)
     }
-    fn check(&self) -> Result<String, String> {
-        if self.reachable {
-            Ok("connected".into())
-        } else {
-            Err("connection refused".into())
-        }
+    fn area(&self) -> f64 {
+        std::f64::consts::PI * self.radius * self.radius
+    }
+    fn perimeter(&self) -> f64 {
+        2.0 * std::f64::consts::PI * self.radius
     }
 }
 
-impl HealthCheck for DiskCheck {
+impl Shape for Rectangle {
     fn name(&self) -> String {
-        format!("disk {}", self.mount)
+        format!("rectangle {}x{}", self.width, self.height)
     }
-    fn check(&self) -> Result<String, String> {
-        if self.used_percent < self.limit {
-            Ok(format!("{}% used", self.used_percent))
-        } else {
-            Err(format!(
-                "{}% used, limit {}%",
-                self.used_percent, self.limit
-            ))
-        }
+    fn area(&self) -> f64 {
+        self.width * self.height
+    }
+    fn perimeter(&self) -> f64 {
+        2.0 * (self.width + self.height)
     }
 }
 
 /// Implementing a standard trait: Display makes `{}` work.
-impl fmt::Display for DiskCheck {
+impl fmt::Display for Rectangle {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} at {}%", self.mount, self.used_percent)
+        write!(f, "{} by {}", self.width, self.height)
     }
 }
 
-/// Run a mixed list of checks through `dyn HealthCheck`.
-pub fn run_all(checks: &[Box<dyn HealthCheck>]) -> Vec<String> {
-    checks
+/// Describe a mixed list of shapes through `dyn Shape`.
+pub fn describe_all(shapes: &[Box<dyn Shape>]) -> Vec<String> {
+    shapes
         .iter()
-        .map(|c| match c.check() {
-            Ok(d) => format!("OK   {}: {d}", c.name()),
-            Err(e) => format!("FAIL {}: {e}", c.name()),
-        })
+        .map(|s| format!("{}: area {:.2}", s.name(), s.area()))
         .collect()
 }
 
-/// Exercise: a third check type. HttpCheck is healthy when the status is 2xx.
-pub struct HttpCheck {
-    pub url: String,
-    pub status: u16,
+/// Total area of any list of shapes.
+pub fn total_area(shapes: &[Box<dyn Shape>]) -> f64 {
+    shapes.iter().map(|s| s.area()).sum()
 }
 
-impl HealthCheck for HttpCheck {
+/// Exercise: a third shape. A right triangle with two legs `a` and `b`.
+pub struct RightTriangle {
+    pub a: f64,
+    pub b: f64,
+}
+
+impl Shape for RightTriangle {
     fn name(&self) -> String {
-        format!("http {}", self.url)
+        format!("right triangle {}x{}", self.a, self.b)
     }
-    fn check(&self) -> Result<String, String> {
-        if (200..300).contains(&self.status) {
-            Ok(format!("status {}", self.status))
-        } else {
-            Err(format!("status {}", self.status))
-        }
+    fn area(&self) -> f64 {
+        self.a * self.b / 2.0
+    }
+    fn perimeter(&self) -> f64 {
+        self.a + self.b + (self.a * self.a + self.b * self.b).sqrt()
     }
 }
 
 fn main() {
-    let checks: Vec<Box<dyn HealthCheck>> = vec![
-        Box::new(TcpCheck {
-            host: "db".into(),
-            port: 5432,
-            reachable: true,
+    let shapes: Vec<Box<dyn Shape>> = vec![
+        Box::new(Circle { radius: 1.0 }),
+        Box::new(Rectangle {
+            width: 2.0,
+            height: 3.0,
         }),
-        Box::new(DiskCheck {
-            mount: "/var".into(),
-            used_percent: 93,
-            limit: 90,
-        }),
-        Box::new(HttpCheck {
-            url: "https://api.internal/health".into(),
-            status: 503,
-        }),
+        Box::new(RightTriangle { a: 3.0, b: 4.0 }),
     ];
-    for line in run_all(&checks) {
+    for line in describe_all(&shapes) {
         println!("{line}");
     }
-    let d = DiskCheck {
-        mount: "/".into(),
-        used_percent: 40,
-        limit: 90,
+    println!("total area {:.2}", total_area(&shapes));
+    let r = Rectangle {
+        width: 5.0,
+        height: 2.0,
     };
-    println!("{d}");
+    println!("{r}, perimeter {}", r.perimeter());
 }
 
 #[cfg(test)]
@@ -122,35 +107,29 @@ mod tests {
     use super::*;
 
     #[test]
-    fn runs_mixed_checks() {
-        let checks: Vec<Box<dyn HealthCheck>> = vec![
-            Box::new(TcpCheck {
-                host: "a".into(),
-                port: 1,
-                reachable: false,
+    fn describes_mixed_shapes() {
+        let shapes: Vec<Box<dyn Shape>> = vec![
+            Box::new(Rectangle {
+                width: 2.0,
+                height: 3.0,
             }),
-            Box::new(HttpCheck {
-                url: "u".into(),
-                status: 204,
-            }),
+            Box::new(RightTriangle { a: 3.0, b: 4.0 }),
         ];
         assert_eq!(
-            run_all(&checks),
-            vec![
-                "FAIL tcp a:1: connection refused",
-                "OK   http u: status 204"
-            ]
+            describe_all(&shapes),
+            vec!["rectangle 2x3: area 6.00", "right triangle 3x4: area 6.00"]
         );
+        assert_eq!(total_area(&shapes), 12.0);
     }
 
     #[test]
-    fn disk_and_display() {
-        let d = DiskCheck {
-            mount: "/".into(),
-            used_percent: 95,
-            limit: 90,
+    fn perimeters_and_display() {
+        assert_eq!(RightTriangle { a: 3.0, b: 4.0 }.perimeter(), 12.0);
+        let r = Rectangle {
+            width: 5.0,
+            height: 2.0,
         };
-        assert!(d.check().is_err());
-        assert_eq!(d.to_string(), "/ at 95%");
+        assert_eq!(r.to_string(), "5 by 2");
+        assert!((Circle { radius: 1.0 }.perimeter() - 2.0 * std::f64::consts::PI).abs() < 1e-12);
     }
 }

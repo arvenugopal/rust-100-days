@@ -12,7 +12,7 @@
 
 ## Code in `main.rs`
 - `LogEntry::parse(line)` splits a log line into borrowed `time`, `level` and `message`.
-- `Tokens` is a cursor that returns whitespace-separated tokens from its input.
+- `Tokens` is a cursor that returns whitespace-separated words from its input.
 - The commented block in `main` shows error E0597 when the text is dropped too early.
 
 ## Exercise

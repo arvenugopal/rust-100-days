@@ -21,7 +21,7 @@
 - `join_debug` takes any iterable of debug-printable items.
 
 ## Exercise
-Write `peak<M>(metrics: &[M]) -> Option<f64> where M: Metric`. It should work for `Cpu` and `Mem` lists, and return `None` for an empty list.
+Write `peak<M>(metrics: &[M]) -> Option<f64> where M: Metric`. It should work for `Temperature` and `Humidity` lists, and return `None` for an empty list.
 
 Hint: `.map(Metric::value).reduce(f64::max)`.
 

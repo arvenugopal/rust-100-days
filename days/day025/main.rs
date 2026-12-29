@@ -1,50 +1,49 @@
 // Day 025: Result<T, E>
 // Result<T, E> is Ok(value) or Err(error). Use it for anything that can fail for
-// reasons outside your control: bad input, a missing file, a refused connection.
+// reasons outside your control: bad input, a missing file, a refused request.
 
 #[derive(Debug, PartialEq)]
-pub enum CidrError {
-    MissingSlash,
-    BadAddress(String),
-    BadPrefix(String),
+pub enum DateError {
+    WrongShape,
+    NotANumber(String),
+    OutOfRange(String),
 }
 
-/// Parse "10.0.0.0/24" into (octets, prefix length).
-pub fn parse_cidr(s: &str) -> Result<([u8; 4], u8), CidrError> {
-    let (addr, prefix) = match s.split_once('/') {
-        Some(parts) => parts,
-        None => return Err(CidrError::MissingSlash),
-    };
-    let parts: Vec<&str> = addr.split('.').collect();
-    if parts.len() != 4 {
-        return Err(CidrError::BadAddress(addr.to_string()));
+/// Parse "2026-12-29" into (year, month, day). Checks month 1-12 and day 1-31.
+pub fn parse_date(s: &str) -> Result<(u32, u32, u32), DateError> {
+    let parts: Vec<&str> = s.trim().split('-').collect();
+    if parts.len() != 3 {
+        return Err(DateError::WrongShape);
     }
-    let mut octets = [0u8; 4];
+    let mut nums = [0u32; 3];
     for (i, p) in parts.iter().enumerate() {
-        octets[i] = match p.parse() {
+        nums[i] = match p.parse() {
             Ok(v) => v,
-            Err(_) => return Err(CidrError::BadAddress(addr.to_string())),
+            Err(_) => return Err(DateError::NotANumber(p.to_string())),
         };
     }
-    let prefix: u8 = match prefix.parse() {
-        Ok(v) if v <= 32 => v,
-        _ => return Err(CidrError::BadPrefix(prefix.to_string())),
-    };
-    Ok((octets, prefix))
+    let [year, month, day] = nums;
+    if !(1..=12).contains(&month) {
+        return Err(DateError::OutOfRange(format!("month {month}")));
+    }
+    if !(1..=31).contains(&day) {
+        return Err(DateError::OutOfRange(format!("day {day}")));
+    }
+    Ok((year, month, day))
 }
 
 /// Results compose with combinators too.
-pub fn prefix_len_or_zero(s: &str) -> u8 {
-    parse_cidr(s).map(|(_, p)| p).unwrap_or(0)
+pub fn year_or_zero(s: &str) -> u32 {
+    parse_date(s).map(|(y, _, _)| y).unwrap_or(0)
 }
 
-/// Exercise: split a list into the CIDRs that parsed and the error messages for the rest.
-pub fn partition_cidrs(list: &[&str]) -> (Vec<([u8; 4], u8)>, Vec<String>) {
+/// Exercise: split a list into the dates that parsed and the error messages for the rest.
+pub fn partition_dates(list: &[&str]) -> (Vec<(u32, u32, u32)>, Vec<String>) {
     let mut good = Vec::new();
     let mut bad = Vec::new();
     for s in list {
-        match parse_cidr(s) {
-            Ok(c) => good.push(c),
+        match parse_date(s) {
+            Ok(d) => good.push(d),
             Err(e) => bad.push(format!("{s}: {e:?}")),
         }
     }
@@ -52,14 +51,14 @@ pub fn partition_cidrs(list: &[&str]) -> (Vec<([u8; 4], u8)>, Vec<String>) {
 }
 
 fn main() {
-    for s in ["10.0.0.0/24", "10.0.0.0", "10.0.300.0/24", "10.0.0.0/40"] {
-        match parse_cidr(s) {
-            Ok((o, p)) => println!("{s}: network {o:?} /{p}"),
+    for s in ["2026-12-29", "29/12/2026", "2026-Dec-29", "2026-13-01"] {
+        match parse_date(s) {
+            Ok((y, m, d)) => println!("{s}: year {y}, month {m}, day {d}"),
             Err(e) => println!("{s}: error {e:?}"),
         }
     }
-    println!("prefix {}", prefix_len_or_zero("192.168.1.0/26"));
-    let (good, bad) = partition_cidrs(&["10.0.0.0/8", "nope", "172.16.0.0/12"]);
+    println!("year {}", year_or_zero("1976-04-28"));
+    let (good, bad) = partition_dates(&["2026-01-01", "nope", "2025-06-15"]);
     println!("{} good, bad: {bad:?}", good.len());
 }
 
@@ -68,32 +67,32 @@ mod tests {
     use super::*;
 
     #[test]
-    fn parses_good_cidr() {
-        assert_eq!(parse_cidr("10.0.0.0/24"), Ok(([10, 0, 0, 0], 24)));
+    fn parses_good_date() {
+        assert_eq!(parse_date("2026-12-29"), Ok((2026, 12, 29)));
     }
 
     #[test]
     fn reports_each_error() {
-        assert_eq!(parse_cidr("10.0.0.0"), Err(CidrError::MissingSlash));
+        assert_eq!(parse_date("29/12/2026"), Err(DateError::WrongShape));
         assert_eq!(
-            parse_cidr("10.0.300.0/24"),
-            Err(CidrError::BadAddress("10.0.300.0".into()))
+            parse_date("2026-Dec-29"),
+            Err(DateError::NotANumber("Dec".into()))
         );
         assert_eq!(
-            parse_cidr("10.0.0.0/33"),
-            Err(CidrError::BadPrefix("33".into()))
+            parse_date("2026-13-01"),
+            Err(DateError::OutOfRange("month 13".into()))
         );
         assert!(matches!(
-            parse_cidr("1.2.3/8"),
-            Err(CidrError::BadAddress(_))
+            parse_date("2026-01-40"),
+            Err(DateError::OutOfRange(_))
         ));
     }
 
     #[test]
     fn partitions() {
-        let (g, b) = partition_cidrs(&["10.0.0.0/8", "x/1", "1.1.1.1/32"]);
+        let (g, b) = partition_dates(&["2026-01-01", "x", "2025-06-15"]);
         assert_eq!(g.len(), 2);
-        assert_eq!(b, vec!["x/1: BadAddress(\"x\")"]);
-        assert_eq!(prefix_len_or_zero("bad"), 0);
+        assert_eq!(b, vec!["x: WrongShape"]);
+        assert_eq!(year_or_zero("bad"), 0);
     }
 }

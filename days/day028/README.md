@@ -11,12 +11,12 @@
 - `.to_vec()` copies a slice into a new Vec.
 
 ## Code in `main.rs`
-- `push_bounded` keeps only the newest `max` samples using `drain`.
-- `slowest` sorts by RTT descending, breaking ties by host name with `.then(..)`.
+- `push_bounded` keeps only the newest `max` scores using `drain`.
+- `top` sorts by points, highest first, breaking ties by name with `.then(..)`.
 - `main` walks through the common Vec methods.
 
 ## Exercise
-Write `median_rtt(&[Sample]) -> Option<u32>`: `None` when empty, else the middle value after sorting (the lower middle for an even count).
+Write `median(&[Score]) -> Option<u32>`: `None` when empty, else the middle value after sorting (the lower middle for an even count).
 
 ## Run it
 ```bash

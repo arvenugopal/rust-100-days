@@ -73,29 +73,29 @@ impl<L, V> Labeled<L, V> {
 }
 
 fn main() {
-    let mut rtts: Ring<u32> = Ring::new(3);
-    for v in [12, 48, 7, 130] {
-        if let Some(old) = rtts.push(v) {
+    let mut temps: Ring<u32> = Ring::new(3);
+    for v in [31, 29, 33, 30] {
+        if let Some(old) = temps.push(v) {
             println!("dropped {old}");
         }
     }
     println!(
-        "{rtts:?} latest {:?} avg {:?}",
-        rtts.latest(),
-        rtts.average()
+        "{temps:?} latest {:?} avg {:?}",
+        temps.latest(),
+        temps.average()
     );
 
     let mut events: Ring<String> = Ring::new(2);
-    events.push("link up".into());
-    events.push("bgp up".into());
-    events.push("bgp down".into());
+    events.push("signed in".into());
+    events.push("opened file".into());
+    events.push("signed out".into());
     println!("events {:?}, len {}", events, events.len());
 
-    let bytes = Labeled {
-        label: "eth0",
-        value: 1_500_000_u64,
+    let size = Labeled {
+        label: "photo.jpg",
+        value: 2_500_000_u64,
     };
-    let mb = bytes.map_value(|b| b as f64 / 1_000_000.0);
+    let mb = size.map_value(|b| b as f64 / 1_000_000.0);
     println!("{mb:?}");
 }
 

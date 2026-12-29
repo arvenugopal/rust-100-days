@@ -3,26 +3,26 @@
 // Integer overflow panics in debug builds and wraps in release, so say what you want:
 // checked_*, wrapping_* or saturating_*.
 
-/// Decrement an IP TTL. A packet whose TTL would reach zero is dropped (None).
-pub fn decrement_ttl(ttl: u8) -> Option<u8> {
-    match ttl.checked_sub(1) {
-        Some(0) | None => None,
-        Some(t) => Some(t),
+/// Take money out of a balance. None if the balance can't cover it.
+pub fn withdraw(balance: u32, amount: u32) -> Option<u32> {
+    balance.checked_sub(amount)
+}
+
+/// Exercise: n! (factorial) that returns None instead of overflowing.
+pub fn factorial(n: u32) -> Option<u64> {
+    let mut result: u64 = 1;
+    for i in 2..=u64::from(n) {
+        result = result.checked_mul(i)?; // ? stops at the first overflow (Day 26 explains ?)
     }
+    Some(result)
 }
 
-/// Exercise: link speed in megabits per second to bytes per second.
-/// 1 Mbps = 1_000_000 bits; 8 bits per byte. Use u64 so 400G links fit.
-pub fn mbps_to_bytes_per_sec(mbps: u64) -> u64 {
-    mbps * 1_000_000 / 8
-}
-
-/// Percentage as f64, for reports.
-pub fn utilisation_percent(used: u64, capacity: u64) -> f64 {
-    if capacity == 0 {
+/// Percentage as f64.
+pub fn percentage(part: u64, total: u64) -> f64 {
+    if total == 0 {
         return 0.0;
     }
-    used as f64 / capacity as f64 * 100.0
+    part as f64 / total as f64 * 100.0
 }
 
 fn main() {
@@ -31,17 +31,14 @@ fn main() {
     println!("saturating +1 = {}", small.saturating_add(1));
     println!("checked +1 = {:?}", small.checked_add(1));
 
-    let up: bool = true;
-    let flag: char = '✓'; // char is a Unicode scalar value, 4 bytes
-    println!("link up: {up} {flag}");
+    let done: bool = true;
+    let tick: char = '✓'; // char is a Unicode scalar value, 4 bytes
+    println!("done: {done} {tick}");
 
-    println!(
-        "TTL 64 -> {:?}, TTL 1 -> {:?}",
-        decrement_ttl(64),
-        decrement_ttl(1)
-    );
-    println!("10G = {} bytes/s", mbps_to_bytes_per_sec(10_000));
-    println!("utilisation {:.1}%", utilisation_percent(7_500, 10_000));
+    println!("withdraw 300 of 1000 -> {:?}", withdraw(1000, 300));
+    println!("withdraw 3000 of 1000 -> {:?}", withdraw(1000, 3000));
+    println!("20! = {:?}, 21! = {:?}", factorial(20), factorial(21));
+    println!("{:.1}% done", percentage(3, 8));
 }
 
 #[cfg(test)]
@@ -49,21 +46,23 @@ mod tests {
     use super::*;
 
     #[test]
-    fn ttl_rules() {
-        assert_eq!(decrement_ttl(64), Some(63));
-        assert_eq!(decrement_ttl(1), None);
-        assert_eq!(decrement_ttl(0), None);
+    fn withdrawals() {
+        assert_eq!(withdraw(1000, 300), Some(700));
+        assert_eq!(withdraw(1000, 1000), Some(0));
+        assert_eq!(withdraw(1000, 1001), None);
     }
 
     #[test]
-    fn speed_conversion() {
-        assert_eq!(mbps_to_bytes_per_sec(8), 1_000_000);
-        assert_eq!(mbps_to_bytes_per_sec(400_000), 50_000_000_000);
+    fn factorials() {
+        assert_eq!(factorial(0), Some(1));
+        assert_eq!(factorial(5), Some(120));
+        assert_eq!(factorial(20), Some(2_432_902_008_176_640_000));
+        assert_eq!(factorial(21), None);
     }
 
     #[test]
-    fn utilisation() {
-        assert!((utilisation_percent(1, 4) - 25.0).abs() < f64::EPSILON);
-        assert_eq!(utilisation_percent(5, 0), 0.0);
+    fn percentages() {
+        assert!((percentage(1, 4) - 25.0).abs() < f64::EPSILON);
+        assert_eq!(percentage(5, 0), 0.0);
     }
 }

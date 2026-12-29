@@ -20,7 +20,7 @@ Three rules:
 - `scope_demo` records when a value inside an inner `{ }` block is dropped.
 
 ## Exercise
-Write `make_config_line(key, value) -> String` that returns `"mtu=9000"`. Then, in `main`, uncomment `println!("{log}")` after `consume_and_count(log)` and read the error: it points at the line where `log` moved.
+Write `make_config_line(key, value) -> String` that returns `"theme=dark"`. Then, in `main`, uncomment `println!("{log}")` after `consume_and_count(log)` and read the error: it points at the line where `log` moved.
 
 ## Run it
 ```bash

@@ -39,8 +39,8 @@ fn main() {
     let (head, tail) = arr.split_at(2);
     println!("split_at(2): {head:?} | {tail:?}");
 
-    let rtt = [12, 14, 40, 13, 11, 12];
-    println!("3-sample moving average {:?}", moving_average(&rtt, 3));
+    let temps = [31, 30, 35, 29, 28, 30];
+    println!("3-sample moving average {:?}", moving_average(&temps, 3));
 }
 
 #[cfg(test)]

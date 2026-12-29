@@ -1,13 +1,13 @@
 // Day 016: Tuple Structs & Unit Structs
-// A tuple struct is a named tuple: `struct Port(u16);`. Wrapping a plain number
+// A tuple struct is a named tuple: `struct UserId(u32);`. Wrapping a plain number
 // in its own type stops you mixing up values that share a representation.
 // A unit struct has no fields at all and is used as a marker.
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Port(pub u16);
+pub struct UserId(pub u32);
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct VlanId(pub u16);
+pub struct OrderId(pub u32);
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Celsius(pub f64);
@@ -19,16 +19,16 @@ pub struct Fahrenheit(pub f64);
 #[derive(Debug)]
 pub struct DryRun;
 
-/// Takes a Port, so passing a VlanId by mistake is a compile error.
-pub fn is_well_known(port: Port) -> bool {
-    port.0 < 1024
+/// Takes a UserId, so passing an OrderId by mistake is a compile error.
+pub fn user_label(id: UserId) -> String {
+    format!("user #{}", id.0)
 }
 
-pub fn valid_vlan(v: VlanId) -> bool {
-    (1..=4094).contains(&v.0)
+pub fn order_label(id: OrderId) -> String {
+    format!("order #{:06}", id.0)
 }
 
-/// Exercise: convert between the two temperature types (rack inlet sensors report both).
+/// Exercise: convert between the two temperature types.
 pub fn to_fahrenheit(c: Celsius) -> Fahrenheit {
     Fahrenheit(c.0 * 9.0 / 5.0 + 32.0)
 }
@@ -37,23 +37,22 @@ pub fn to_celsius(f: Fahrenheit) -> Celsius {
     Celsius((f.0 - 32.0) * 5.0 / 9.0)
 }
 
-pub fn apply_change(change: &str, _mode: DryRun) -> String {
-    format!("would apply: {change}")
+pub fn delete_file(path: &str, _mode: DryRun) -> String {
+    format!("would delete {path}")
 }
 
 fn main() {
-    let ssh = Port(22);
-    let vlan = VlanId(22);
-    println!("{ssh:?} well known: {}", is_well_known(ssh));
-    println!("{vlan:?} valid: {}", valid_vlan(vlan));
-    // is_well_known(vlan); // error[E0308]: expected `Port`, found `VlanId`
+    let user = UserId(42);
+    let order = OrderId(42);
+    println!("{} / {}", user_label(user), order_label(order));
+    // user_label(order); // error[E0308]: expected `UserId`, found `OrderId`
 
-    let Port(raw) = ssh; // destructure to get the inner value
-    println!("raw port number {raw}");
+    let UserId(raw) = user; // destructure to get the inner value
+    println!("raw id {raw}");
 
-    let inlet = Celsius(27.0);
-    println!("{inlet:?} = {:?}", to_fahrenheit(inlet));
-    println!("{}", apply_change("shutdown eth3", DryRun));
+    let today = Celsius(31.0);
+    println!("{today:?} = {:?}", to_fahrenheit(today));
+    println!("{}", delete_file("old.log", DryRun));
 }
 
 #[cfg(test)]
@@ -61,12 +60,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn ports_and_vlans() {
-        assert!(is_well_known(Port(443)));
-        assert!(!is_well_known(Port(8443)));
-        assert!(valid_vlan(VlanId(100)));
-        assert!(!valid_vlan(VlanId(0)));
-        assert!(!valid_vlan(VlanId(4095)));
+    fn ids_keep_their_meaning() {
+        assert_eq!(user_label(UserId(7)), "user #7");
+        assert_eq!(order_label(OrderId(7)), "order #000007");
     }
 
     #[test]
@@ -79,6 +75,6 @@ mod tests {
 
     #[test]
     fn dry_run_marker() {
-        assert_eq!(apply_change("x", DryRun), "would apply: x");
+        assert_eq!(delete_file("x", DryRun), "would delete x");
     }
 }

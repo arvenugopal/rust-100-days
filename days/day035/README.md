@@ -7,7 +7,7 @@
 - Default methods can call the required ones. Here, `call` validates input and then calls `run`, so every tool gets the same checks.
 - Keep the required surface small (`name`, `run`) and build the rest as defaults (`description`, `max_input_len`, `call`).
 - Override only what differs: `WordCount` changes `description` and `max_input_len`.
-- This is the pattern behind the agent's tool registry in Capstone 1.
+- The same pattern turns up later in the series, in the agent's tool registry.
 
 ## Code in `main.rs`
 - `Tool` has two required methods and three defaults.
@@ -15,7 +15,7 @@
 - `call` rejects empty or too-long input before `run` sees it.
 
 ## Exercise
-Write a `Hostname` tool that only implements `name` and `run`: it trims and lowercases the input, and fails if the hostname contains spaces. Check that `call("   ")` fails through the default validation.
+Write a `TitleCase` tool that only implements `name` and `run`: `"hello  RUST world"` becomes `"Hello Rust World"`. Check that `call("   ")` fails through the default validation.
 
 ## Run it
 ```bash

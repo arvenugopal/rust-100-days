@@ -3,7 +3,7 @@
 // outlive the data it borrows. Zero-copy parsers use this to point into the
 // original text instead of allocating new Strings.
 
-/// One parsed syslog-ish line, borrowing every field from the input text.
+/// One parsed log line, borrowing every field from the input text.
 #[derive(Debug, PartialEq)]
 pub struct LogEntry<'a> {
     pub time: &'a str,
@@ -12,7 +12,7 @@ pub struct LogEntry<'a> {
 }
 
 impl<'a> LogEntry<'a> {
-    /// "10:01 ERROR bgp neighbour down" -> fields pointing into `line`.
+    /// "10:01 ERROR disk almost full" -> fields pointing into `line`.
     pub fn parse(line: &'a str) -> Option<LogEntry<'a>> {
         let mut parts = line.splitn(3, ' ');
         Some(LogEntry {
@@ -60,13 +60,15 @@ pub fn error_messages(log: &str) -> Vec<&str> {
 }
 
 fn main() {
-    let log = String::from("10:01 ERROR bgp neighbour down\n10:02 INFO all good\nbroken\n10:03 ERROR crc errors on eth3");
+    let log = String::from(
+        "10:01 ERROR disk almost full\n10:02 INFO all good\nbroken\n10:03 ERROR file not found",
+    );
     for line in log.lines() {
         println!("{:?}", LogEntry::parse(line));
     }
     println!("errors: {:?}", error_messages(&log));
 
-    let mut t = Tokens::new("  show   ip route ");
+    let mut t = Tokens::new("  hello   rust world ");
     while let Some(tok) = t.next_token() {
         println!("token {tok:?}");
     }
@@ -84,13 +86,13 @@ mod tests {
 
     #[test]
     fn parses_entry() {
-        let e = LogEntry::parse("10:01 ERROR bgp down").unwrap();
+        let e = LogEntry::parse("10:01 ERROR disk full").unwrap();
         assert_eq!(
             e,
             LogEntry {
                 time: "10:01",
                 level: "ERROR",
-                message: "bgp down"
+                message: "disk full"
             }
         );
         assert!(e.is_error());

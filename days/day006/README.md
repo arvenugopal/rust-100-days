@@ -3,7 +3,7 @@
 **Goal:** write functions that return values the Rust way.
 
 ## Theory
-- Parameters always carry a type: `fn usable_hosts(prefix_len: u8) -> u64`. Rust never infers function signatures, so the signature is the contract.
+- Parameters always carry a type: `fn bill_total(price: f64, quantity: u32, discount_percent: f64) -> f64`. Rust never infers function signatures, so the signature is the contract.
 - **Statements** end in `;` and produce nothing. **Expressions** produce a value. A block's last expression, with no `;`, is what the block returns.
 - `return x;` leaves early, which is handy for guard checks at the top.
 - Return several values with a tuple: `-> (u64, u64)`.
@@ -17,14 +17,12 @@ fn double(x: u32) -> u32 {
 Add a `;` after `x * 2` and the compiler tells you the function now returns `()`.
 
 ## Code in `main.rs`
-- `usable_hosts(prefix)` counts usable IPv4 hosts, with an early `return` for bad input and the /31 and /32 special cases.
+- `bill_total` multiplies price by quantity and takes off a discount, with an early `return` when the quantity is 0.
 - `split_seconds` returns minutes and seconds as a tuple.
-- `prefix_to_mask(24)` returns `"255.255.255.0"`.
+- `to_fahrenheit(100.0)` returns `212.0`.
 
 ## Exercise
-Write `prefix_to_mask(prefix_len: u8) -> String`. Shift `u32::MAX` left by `32 - prefix_len`, then turn the `u32` into four octets.
-
-Hint: `u32::to_be_bytes()` gives the octets in network order. Watch /0: shifting a `u32` by 32 is an overflow, so handle it first.
+Write `to_fahrenheit(celsius: f64) -> f64`. Check 100 gives 212 and -40 gives -40. Then add a semicolon after the last line and read the error.
 
 ## Run it
 ```bash

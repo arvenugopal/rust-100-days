@@ -3,20 +3,20 @@
 **Goal:** split code into modules and decide what the outside world may touch.
 
 ## Theory
-- `mod net { ... }` creates a namespace. In a real project, `mod net;` loads `src/net.rs`.
+- `mod shop { ... }` creates a namespace. In a real project, `mod shop;` loads `src/shop.rs`.
 - Items are **private by default**: visible inside their module and its children, nowhere else.
 - `pub` makes an item visible to the parent. `pub(crate)` makes it visible across this crate but not to users of your library.
-- A `pub struct` with private fields can only be built by functions in its own module. That's how you make invalid values impossible: here `Ipv4` can only come from `Ipv4::parse`.
+- A `pub struct` with private fields can only be built by functions in its own module. That's how you make invalid values impossible: here `Price` can only come from `Price::parse`.
 - Child modules can see their ancestors' private items; parents can't see into private children.
 
 ## Code in `main.rs`
-- `net::Ipv4` is public; its `octets` field is private, so `Ipv4::parse` is the only way in.
-- `net::helpers` is a private module that `Ipv4::is_private` uses.
-- `net::dns::is_valid_label` is `pub(crate)`.
+- `shop::Price` is public; its `cents` field is private, so `Price::parse("12.50")` is the only way in.
+- `shop::helpers` is a private module that `Price::with_tax` uses.
+- `shop::names::is_valid_word` is `pub(crate)`.
 - The commented-out lines in `main` show the two errors you'd get reaching into private items.
 
 ## Exercise
-Write `dns::is_valid_hostname(name) -> bool`: at most 253 characters, and every dot-separated label valid (1 to 63 characters, letters, digits and `-`, not starting or ending with `-`). `"a..b"` fails because of the empty label.
+Write `names::is_valid_code(code) -> bool`: a product code like `tea-green-500` is valid when it has at most 5 dash-separated words and every word is 1 to 20 lowercase letters or digits. `"a--b"` fails because of the empty word.
 
 ## Run it
 ```bash

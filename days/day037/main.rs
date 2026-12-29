@@ -45,19 +45,19 @@ pub fn severity_label(code: u8) -> &'static str {
 }
 
 fn main() {
-    let a = String::from("core-switch-01");
+    let a = String::from("elephant");
     let result;
     {
-        let b = String::from("edge");
+        let b = String::from("cat");
         result = longer(&a, &b).to_string(); // copy out before `b` is dropped
                                              // let r = longer(&a, &b); // a reference here could not be used after this block
     }
     println!("longer: {result}");
 
-    let cfg = String::from("host: db.internal\nport: 5432");
-    println!("{:?}", value_for(&cfg, "port"));
+    let cfg = String::from("name: Asha\ncity: Chennai");
+    println!("{:?}", value_for(&cfg, "city"));
     println!("{}", first_line(&cfg));
-    let log = "10:01 ERROR bgp down\n10:02 INFO ok\n10:03 ERROR crc";
+    let log = "10:01 ERROR file missing\n10:02 INFO ok\n10:03 ERROR timeout";
     println!("{:?}", matching_lines(log, "ERROR"));
     println!("{}", severity_label(3));
 }
@@ -74,9 +74,9 @@ mod tests {
 
     #[test]
     fn values_and_lines() {
-        let cfg = "host: a\nport: 80";
-        assert_eq!(value_for(cfg, "port"), Some("80"));
-        assert_eq!(value_for(cfg, "mtu"), None);
+        let cfg = "name: a\ncity: Madurai";
+        assert_eq!(value_for(cfg, "city"), Some("Madurai"));
+        assert_eq!(value_for(cfg, "age"), None);
         assert_eq!(first_line(""), "");
     }
 

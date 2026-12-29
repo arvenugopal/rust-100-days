@@ -38,28 +38,24 @@ pub fn get<'a>(text: &'a str, key: &str) -> Result<&'a str, ConfigError> {
 }
 
 #[derive(Debug, PartialEq)]
-pub struct Listener {
-    pub host: String,
-    pub port: u16,
-    pub workers: u8,
+pub struct Profile {
+    pub name: String,
+    pub age: u8,
+    pub score: u32,
 }
 
 /// Each `?` either unwraps the value or returns the error to the caller.
-pub fn load_listener(text: &str) -> Result<Listener, ConfigError> {
-    let host = get(text, "host")?.to_string();
-    let port: u16 = get(text, "port")?.parse()?; // ParseIntError -> ConfigError via From
-    let workers: u8 = get(text, "workers")?.parse()?;
-    Ok(Listener {
-        host,
-        port,
-        workers,
-    })
+pub fn load_profile(text: &str) -> Result<Profile, ConfigError> {
+    let name = get(text, "name")?.to_string();
+    let age: u8 = get(text, "age")?.parse()?; // ParseIntError -> ConfigError via From
+    let score: u32 = get(text, "score")?.parse()?;
+    Ok(Profile { name, age, score })
 }
 
 /// `?` on Option inside a function that returns Option.
-pub fn domain_of(fqdn: &str) -> Option<&str> {
-    let (_, rest) = fqdn.split_once('.')?;
-    Some(rest)
+pub fn extension_of(file: &str) -> Option<&str> {
+    let (_, ext) = file.rsplit_once('.')?;
+    Some(ext)
 }
 
 /// Exercise: total of comma-separated numbers; the first bad number fails the whole sum.
@@ -72,14 +68,14 @@ pub fn sum_csv(line: &str) -> Result<u64, ParseIntError> {
 }
 
 fn main() {
-    let good = "host = 0.0.0.0\nport = 8443\nworkers = 4";
-    println!("{:?}", load_listener(good));
-    match load_listener("host = x\nport = eighty\nworkers = 1") {
-        Ok(l) => println!("{l:?}"),
+    let good = "name = Asha\nage = 29\nscore = 88";
+    println!("{:?}", load_profile(good));
+    match load_profile("name = x\nage = old\nscore = 1") {
+        Ok(p) => println!("{p:?}"),
         Err(e) => println!("error: {e}"), // uses Display
     }
-    println!("{:?}", load_listener("port = 1"));
-    println!("{:?}", domain_of("core-01.dc1.example.com"));
+    println!("{:?}", load_profile("age = 1"));
+    println!("{:?}", extension_of("report.final.pdf"));
     println!("{:?} {:?}", sum_csv("10, 20, 30"), sum_csv("10,x"));
 }
 
@@ -89,19 +85,19 @@ mod tests {
 
     #[test]
     fn loads() {
-        let l = load_listener("host=a\nport=80\nworkers=2").unwrap();
-        assert_eq!(l.port, 80);
-        assert_eq!(l.workers, 2);
+        let p = load_profile("name=a\nage=30\nscore=2").unwrap();
+        assert_eq!(p.age, 30);
+        assert_eq!(p.score, 2);
     }
 
     #[test]
     fn first_error_wins() {
         assert_eq!(
-            load_listener("port=80"),
-            Err(ConfigError::MissingKey("host".into()))
+            load_profile("age=30"),
+            Err(ConfigError::MissingKey("name".into()))
         );
         assert!(matches!(
-            load_listener("host=a\nport=99999\nworkers=1"),
+            load_profile("name=a\nage=300\nscore=1"),
             Err(ConfigError::BadNumber(_))
         ));
         assert_eq!(
@@ -112,8 +108,8 @@ mod tests {
 
     #[test]
     fn option_and_sum() {
-        assert_eq!(domain_of("a.b.c"), Some("b.c"));
-        assert_eq!(domain_of("localhost"), None);
+        assert_eq!(extension_of("a.tar.gz"), Some("gz"));
+        assert_eq!(extension_of("README"), None);
         assert_eq!(sum_csv("1, 2,3"), Ok(6));
         assert!(sum_csv("1,,3").is_err());
     }

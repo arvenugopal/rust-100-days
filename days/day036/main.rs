@@ -41,15 +41,15 @@ pub trait Metric {
     fn value(&self) -> f64;
 }
 
-pub struct Cpu(pub f64);
-pub struct Mem(pub f64);
+pub struct Temperature(pub f64);
+pub struct Humidity(pub f64);
 
-impl Metric for Cpu {
+impl Metric for Temperature {
     fn value(&self) -> f64 {
         self.0
     }
 }
-impl Metric for Mem {
+impl Metric for Humidity {
     fn value(&self) -> f64 {
         self.0
     }
@@ -64,18 +64,18 @@ where
 }
 
 fn main() {
-    println!("{}", report_over("cpu %", 92, 80));
-    println!("{}", report_over("rtt ms", 12.5, 50.0));
-    let t = tally(&["ERROR", "WARN", "ERROR"]);
-    println!("errors {}", t["ERROR"]);
-    println!("{}", join_debug(vec![22, 443]));
-    println!("{}", join_debug(["eth0", "eth1"]));
+    println!("{}", report_over("temperature", 38, 35));
+    println!("{}", report_over("rainfall mm", 12.5, 50.0));
+    let t = tally(&["red", "blue", "red"]);
+    println!("red {}", t["red"]);
+    println!("{}", join_debug(vec![3, 5, 8]));
+    println!("{}", join_debug(["Asha", "Ravi"]));
     println!(
         "{:?} {:?}",
-        peak(&[Cpu(40.0), Cpu(91.5), Cpu(70.0)]),
-        peak::<Mem>(&[])
+        peak(&[Temperature(40.0), Temperature(91.5), Temperature(70.0)]),
+        peak::<Humidity>(&[])
     );
-    println!("{:?}", peak(&[Mem(62.0)]));
+    println!("{:?}", peak(&[Humidity(62.0)]));
 }
 
 #[cfg(test)]
@@ -98,7 +98,10 @@ mod tests {
     #[test]
     fn debug_join_and_peak() {
         assert_eq!(join_debug(vec!["a", "b"]), "\"a\", \"b\"");
-        assert_eq!(peak(&[Cpu(1.0), Cpu(3.0), Cpu(2.0)]), Some(3.0));
-        assert_eq!(peak::<Cpu>(&[]), None);
+        assert_eq!(
+            peak(&[Temperature(1.0), Temperature(3.0), Temperature(2.0)]),
+            Some(3.0)
+        );
+        assert_eq!(peak::<Temperature>(&[]), None);
     }
 }

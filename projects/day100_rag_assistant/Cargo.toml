@@ -1,0 +1,4 @@
+[package]
+name = "day100_rag_assistant"
+version = "0.1.0"
+edition = "2021"

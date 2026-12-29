@@ -1,0 +1,7 @@
+[workspace]
+members = [
+  "projects/day85_ai_agent",
+  "projects/day92_mcp_server",
+  "projects/day100_rag_assistant",
+]
+resolver = "2"

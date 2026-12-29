@@ -13,9 +13,9 @@ Open `main.rs` in this folder, review `solve(input)` and `tests::test_day_032`, 
    ```
 2. Run the unit test:
    ```bash
-   rustc --test main.rs -o /tmp/day032_test && /tmp/day032_test
+   rustc --edition 2021 --test main.rs -o /tmp/day032_test && /tmp/day032_test
    ```
 3. Compile and run the program:
    ```bash
-   rustc main.rs -o /tmp/day032 && /tmp/day032
+   rustc --edition 2021 main.rs -o /tmp/day032 && /tmp/day032
    ```

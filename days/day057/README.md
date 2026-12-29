@@ -1,21 +1,28 @@
 # Day 057: JSON Serialization
 
-## 1. Theory & Explanation
-**JSON Serialization** is a core building block in Rust. Understanding how Rust enforces safety, types, and zero-cost abstractions here prepares you for building reliable systems, AI agents, MCP servers, and RAG pipelines.
+**Goal:** turn Rust values into JSON text, with correct escaping, compact and pretty output, and a trait for your own types.
 
-## 2. Practical Exercise (`main.rs`)
-Open `main.rs` in this folder, review `solve(input)` and `tests::test_day_057`, and experiment by modifying the logic and assertions.
+## Theory
+- Serializing is the reverse of parsing: walk the value and write text. Each kind of value has one rule, and arrays and objects call the writer again for their items.
+- Strings must be **escaped**: `"` becomes `\"`, `\` becomes `\\`, newline becomes `\n`, and other control characters become `\u00XX`. Skipping this is how broken JSON and injection bugs happen.
+- Numbers: write whole numbers without `.0`. JSON has no NaN or infinity, so write `null` for them (that's what most libraries do).
+- Pretty output adds newlines and indentation; compact output has no spaces. Both parse to the same value.
+- A trait such as `ToJson` lets each of your structs say how it becomes JSON, and generic code can then serialize any of them.
+- With the `serde` crate, `#[derive(Serialize)]` writes that trait for you and `serde_json::to_string_pretty` does the rest. A hand-written version shows what the derive generates.
+- Test serializers with a **round trip**: serialize, parse back, and check you got the same value.
 
-## 3. Steps to Run on Your Laptop
-1. Open your terminal and navigate to this day's folder:
-   ```bash
-   cd days/day057
-   ```
-2. Run the unit test:
-   ```bash
-   rustc --edition 2021 --test main.rs -o /tmp/day057_test && /tmp/day057_test
-   ```
-3. Compile and run the program:
-   ```bash
-   rustc --edition 2021 main.rs -o /tmp/day057 && /tmp/day057
-   ```
+## Code in `main.rs`
+- `Json` is the same value enum as Day 56.
+- `to_compact` and `to_pretty` write it out, both using `escape` for strings.
+- `ToJson` is implemented for `User` and `Order` (which contains a list of items), and for `Vec<T>` of anything that is `ToJson`.
+- A small `parse` copied from Day 56's ideas (numbers, strings, arrays, objects) is used in the round-trip test.
+
+## Exercise
+Implement `ToJson` for `Option<T>` so that `None` becomes `null`, give `User` an optional `email: Option<String>` field, and add a test for both cases.
+
+## Run it
+```bash
+cd days/day057
+rustc --edition 2021 --test main.rs -o /tmp/day057_test && /tmp/day057_test
+rustc --edition 2021 main.rs -o /tmp/day057 && /tmp/day057
+```

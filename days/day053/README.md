@@ -1,21 +1,29 @@
 # Day 053: File Reading & Writing
 
-## 1. Theory & Explanation
-**File Reading & Writing** is a core building block in Rust. Understanding how Rust enforces safety, types, and zero-cost abstractions here prepares you for building reliable systems, AI agents, MCP servers, and RAG pipelines.
+**Goal:** write, read and append files, read big files line by line, and handle file errors properly.
 
-## 2. Practical Exercise (`main.rs`)
-Open `main.rs` in this folder, review `solve(input)` and `tests::test_day_053`, and experiment by modifying the logic and assertions.
+## Theory
+- `std::fs::write(path, text)` creates or replaces a file. `fs::read_to_string(path)` reads the whole file into a `String`.
+- Both return `io::Result<T>`. A missing file, no permission or a full disk comes back as `Err`, so use `?` and let the caller decide.
+- `err.kind()` tells you what went wrong: `ErrorKind::NotFound`, `PermissionDenied`, and so on.
+- For appending, open with `OpenOptions::new().append(true).create(true).open(path)` and write with `writeln!(file, ...)`.
+- For large files, don't read everything at once. `BufReader::new(file).lines()` gives one line at a time.
+- `Path` and `PathBuf` build paths that work on every OS: `dir.join("notes.txt")`. Avoid gluing strings with `/`.
+- `std::env::temp_dir()` is a safe place for scratch files in tests. Give each test its own file name so tests running in parallel don't collide.
 
-## 3. Steps to Run on Your Laptop
-1. Open your terminal and navigate to this day's folder:
-   ```bash
-   cd days/day053
-   ```
-2. Run the unit test:
-   ```bash
-   rustc --edition 2021 --test main.rs -o /tmp/day053_test && /tmp/day053_test
-   ```
-3. Compile and run the program:
-   ```bash
-   rustc --edition 2021 main.rs -o /tmp/day053 && /tmp/day053
-   ```
+## Code in `main.rs`
+- `save_notes` and `load_notes` write and read a list of notes, one per line.
+- `append_log` adds a line to a log file, creating it the first time.
+- `count_matching_lines` reads a file line by line with `BufReader` and counts lines that contain a word.
+- `read_or_default` turns `NotFound` into an empty list but passes other errors up.
+- Every function returns `io::Result`, and the tests use files in the temp folder.
+
+## Exercise
+Write `copy_upper(from, to)` that reads one file and writes its text in uppercase to another, returning the number of bytes written. Test it with two temp files.
+
+## Run it
+```bash
+cd days/day053
+rustc --edition 2021 --test main.rs -o /tmp/day053_test && /tmp/day053_test
+rustc --edition 2021 main.rs -o /tmp/day053 && /tmp/day053
+```

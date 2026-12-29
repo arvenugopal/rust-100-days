@@ -22,28 +22,36 @@
     .day-card { display: block; background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; color: #e2e8f0; }
     .day-card:hover { border-color: #fb923c; text-decoration: none; }
     .day-num { color: #fb923c; font-weight: 700; font-size: 0.9rem; }
+    .day-topic { font-weight: 600; }
+    small { color: #94a3b8; }
   </style>
 </head>
 <body>
   <header>
     <h1>100 Days of Rust</h1>
-    <p>Click any Day (1–100) or Capstone Project to open its Theory, Exercise &amp; Code</p>
+    <p>From Rust basics to AI agents, MCP servers and RAG. Click any day or capstone to open its theory, exercise and code.</p>
   </header>
   <main>
     <div class="card">
       <h2>1. Interactive 100-Day Curriculum</h2>
       <div class="tabs">
         <button class="tab active" onclick="showRange(1, 20, this)">Days 1–20: Basics</button>
-        <button class="tab" onclick="showRange(21, 40, this)">Days 21–40: Core Rust</button>
-        <button class="tab" onclick="showRange(41, 80, this)">Days 41–80: Production</button>
-        <button class="tab" onclick="showRange(81, 100, this)">Days 81–100: AI &amp; Agents</button>
+        <button class="tab" onclick="showRange(21, 45, this)">Days 21–45: Core Rust</button>
+        <button class="tab" onclick="showRange(46, 70, this)">Days 46–70: Production</button>
+        <button class="tab" onclick="showRange(71, 100, this)">Days 71–100: Agents, MCP &amp; RAG</button>
       </div>
       <div id="days-grid" class="grid"></div>
     </div>
 
     <div class="card">
-      <h2>2. Theory &amp; Flow</h2>
-      <p>Read <a href="https://github.com/arvenugopal/rust-100-days/blob/main/FUNDAMENTALS.md" target="_blank">FUNDAMENTALS.md</a> and <a href="https://github.com/arvenugopal/rust-100-days/blob/main/docs/LEARNING_GUIDE.md" target="_blank">LEARNING_GUIDE.md</a>.</p>
+      <h2>2. Fundamentals Cheat Sheet</h2>
+      <p>Every basic on one page: rustup and cargo commands, project layout, variables, types, operators, control flow, ownership, strings, structs, enums, errors, collections, iterators, traits, modules, macros, attributes, tests, smart pointers, threads and async. Each item has a one-line explanation and a tiny example.</p>
+      <p><a class="day-card" style="display:inline-block" href="fundamentals.html"><span class="day-num">Open</span> Rust Fundamentals Cheat Sheet →</a></p>
+      <p>Longer notes: <a href="https://github.com/arvenugopal/rust-100-days/blob/main/FUNDAMENTALS.md" target="_blank" rel="noopener">FUNDAMENTALS.md</a> · <a href="https://github.com/arvenugopal/rust-100-days/blob/main/docs/LEARNING_GUIDE.md" target="_blank" rel="noopener">LEARNING_GUIDE.md</a></p>
+    </div>
+
+    <div class="card">
+      <h2>3. Theory &amp; Flow</h2>
       <pre>Fundamentals (Variables, Loops, Ownership)
   └─► Safe Data &amp; Errors (Structs, Enums, Result, Traits)
         └─► Async, JSON &amp; I/O (Serde, Channels, HTTP)
@@ -52,19 +60,19 @@
     </div>
 
     <div class="card">
-      <h2>3. 4 Agentic Capstone Projects (Click to Open)</h2>
+      <h2>4. 4 Agentic Capstone Projects (Click to Open)</h2>
       <div class="grid">
-        <a class="day-card" href="https://github.com/arvenugopal/rust-100-days/tree/main/projects/day85_ai_agent" target="_blank">
-          <div class="day-num">Capstone 1</div>Tool-Calling AI Agent
+        <a class="day-card" href="https://github.com/arvenugopal/rust-100-days/tree/main/projects/day85_ai_agent" target="_blank" rel="noopener">
+          <div class="day-num">Capstone 1</div>Tool-Calling AI Agent<br><small>Calculator tool, results fed back, step budget</small>
         </a>
-        <a class="day-card" href="https://github.com/arvenugopal/rust-100-days/tree/main/projects/day92_mcp_server" target="_blank">
-          <div class="day-num">Capstone 2</div>JSON-RPC 2.0 MCP Server
+        <a class="day-card" href="https://github.com/arvenugopal/rust-100-days/tree/main/projects/day92_mcp_server" target="_blank" rel="noopener">
+          <div class="day-num">Capstone 2</div>JSON-RPC 2.0 MCP Server<br><small>initialize, tools/list, tools/call over stdio</small>
         </a>
-        <a class="day-card" href="https://github.com/arvenugopal/rust-100-days/tree/main/projects/day100_rag_assistant" target="_blank">
-          <div class="day-num">Capstone 3</div>RAG Knowledge Assistant
+        <a class="day-card" href="https://github.com/arvenugopal/rust-100-days/tree/main/projects/day100_rag_assistant" target="_blank" rel="noopener">
+          <div class="day-num">Capstone 3</div>RAG Knowledge Assistant<br><small>Chunking, cosine similarity, cited answers</small>
         </a>
-        <a class="day-card" href="https://github.com/arvenugopal/rust-100-days/tree/main/projects/day104_multi_agent_orchestrator" target="_blank">
-          <div class="day-num">Capstone 4</div>Multi-Agent Orchestrator
+        <a class="day-card" href="https://github.com/arvenugopal/rust-100-days/tree/main/projects/day96_multi_agent_orchestrator" target="_blank" rel="noopener">
+          <div class="day-num">Capstone 4 · Day 96</div>Multi-Agent Orchestrator<br><small>Planner, executor, reviewer, approval gate</small>
         </a>
       </div>
     </div>
@@ -72,6 +80,7 @@
 
   <script>
     const base = "https://github.com/arvenugopal/rust-100-days/tree/main/days";
+    const TITLES = ["Hello Rust & Cargo", "Variables & Mutability", "Shadowing & Constants", "Scalar Types", "Tuples & Arrays", "Functions & Return Values", "If/Else Expressions", "Loops (loop, while, for)", "Ownership Basics", "Move Semantics", "Borrowing (&T)", "Mutable Borrowing (&mut T)", "String Slices (&str)", "Array & Vec Slices", "Structs & Fields", "Tuple Structs & Unit Structs", "Methods & impl Blocks", "Associated Functions", "Enums & Variants", "Match & Exhaustiveness", "Option<T> & Some/None", "if let & while let", "Modules & Visibility", "Paths & use", "Result<T, E>", "The ? Operator", "Custom Error Enums", "Vectors (Vec<T>)", "Strings (String vs &str)", "HashMap<K, V>", "HashSet<T>", "Generics in Functions", "Generics in Structs", "Traits & Implementations", "Default Trait Methods", "Trait Bounds & where", "Lifetimes Basics", "Lifetimes in Structs", "Closures & Fn Traits", "Iterators & next()", "map & filter", "fold & collect", "Unit Tests (#[test])", "Test Assertions & should_panic", "Doc Tests", "Smart Pointers: Box<T>", "Rc<T> Reference Counting", "RefCell<T> Interior Mutability", "Arc<T> Thread-Safe Sharing", "Mutex<T> & Locks", "Spawning Threads", "Message Passing (mpsc)", "File Reading & Writing", "Command-Line Args", "Environment Variables", "JSON Parsing Basics", "JSON Serialization", "Builder Pattern", "State Machine Pattern", "Newtype Pattern", "Async/Await Concepts", "Futures & Polling", "Async Channels", "Timeouts & Cancellation", "Structured Logging", "HTTP Client Concepts", "REST API Routing", "Middleware & Auth", "Rate Limiting", "Retry with Backoff", "Prompt Templates", "Token Counting & Budgets", "Tool Schema Definitions", "Tool Registry", "Deterministic Mock LLM", "Agent Step Loop", "Max-Step Guards", "Prompt Injection Defense", "Secret Redaction", "Audit Log Hashing", "MCP JSON-RPC Init", "MCP tools/list", "MCP tools/call", "MCP Schema Validation", "MCP Error Codes", "Document Chunking", "Stopword Filtering", "Term Frequency", "Cosine / Overlap Scoring", "Top-K Retrieval", "Grounded Prompting", "Citation Formatting", "Planner Agent", "Executor Agent", "Reviewer Agent", "Human Approval Gate", "Rollback on Failure", "Eval Harness", "Observability Metrics", "Day 100 Review & Capstone Prep"];
     function showRange(start, end, btn) {
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
       if (btn) btn.classList.add('active');
@@ -83,7 +92,13 @@
         a.className = 'day-card';
         a.href = `${base}/day${pad}`;
         a.target = '_blank';
-        a.innerHTML = `<div class="day-num">Day ${pad}</div>Open Theory &amp; Exercise →`;
+        const num = document.createElement('div');
+        num.className = 'day-num';
+        num.textContent = `Day ${pad}`;
+        const topic = document.createElement('div');
+        topic.className = 'day-topic';
+        topic.textContent = TITLES[i - 1];
+        a.append(num, topic);
         grid.appendChild(a);
       }
     }

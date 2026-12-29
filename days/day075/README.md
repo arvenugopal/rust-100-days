@@ -1,8 +1,10 @@
 # Day 075: Deterministic Mock LLM
 
-## Exercise
-Implement and run the Day 075 exercise for **Deterministic Mock LLM**.
+## Goal
+Practice **Deterministic Mock LLM** by completing and running the exercise and unit test in `main.rs`.
 
+## Run & Test
 ```bash
+rustc --test main.rs -o /tmp/day075_test && /tmp/day075_test
 rustc main.rs -o /tmp/day075 && /tmp/day075
 ```

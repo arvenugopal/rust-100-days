@@ -1,3 +1,19 @@
+// Day 024: Paths & use
+pub fn solve(input: i32) -> i32 {
+    input + 24
+}
+
 fn main() {
-    println!("Day 024: Paths & use");
+    let result = solve(10);
+    println!("Day 024 (Paths & use) -> {result}");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_day_024() {
+        assert_eq!(solve(10), 34);
+    }
 }

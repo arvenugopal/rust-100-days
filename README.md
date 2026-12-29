@@ -1,5 +1,7 @@
 # `rust-100-days`
 
+**Live Web View:** https://arvenugopal.github.io/rust-100-days/
+
 ## Description
 
 A structured **100 Days of Rust** learning repository taking learners from Rust fundamentals (ownership, traits, async) all the way to building **AI Agents**, **MCP (Model Context Protocol) Servers**, and **RAG (Retrieval-Augmented Generation)** projects in Rust.

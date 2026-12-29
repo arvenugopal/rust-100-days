@@ -62,6 +62,20 @@ rustc --edition 2021 main.rs -o /tmp/day001 && /tmp/day001
 - [CURRICULUM.md](CURRICULUM.md): the full 100-day list.
 - [docs/LEARNING_GUIDE.md](docs/LEARNING_GUIDE.md): how to work through the series.
 
+## About me
+
+I'm **Venugopal A.R.** (Venugopal Athiur Ramachandran), Chief Cloud Architect, AI Automation, based in Chennai. I've been in IT since 2003, about 22 years, with HP, IBM and Cisco among others. I started in networking (CCIE Routing & Switching and Security, now Emeritus) and moved into cloud and AI: AWS, Azure, GCP, OpenStack and OpenShift, then Generative AI, ML, DevOps, AIOps, LLMOps and MLOps. I'm writing this series to take Rust from the basics to the AI systems I build: agents, MCP servers and RAG.
+
+### Publications and projects
+
+- [**FDE Pilot Kit**](https://github.com/arvenugopal/fde-pilot-kit): a forward deployed engineer handbook and toolkit, 56 chapters and 24 hands-on labs across AWS, Azure and GCP, built on Lilyan Aldimashki's FDE Interview Handbook.
+- **From Packets to GPUs: AI Infrastructure for Network Engineers**: my book for network engineers moving into AI infrastructure. Draft in progress, coming soon.
+- **Production LLMOps**: a hands-on guide to running LLM systems in production, built on code from my own repositories. Draft in progress, coming soon.
+- [**AI GPU Data Centre Design**](https://github.com/arvenugopal/ai-gpu-datacenter-hld): high-level and low-level design for a GPU cluster on NVIDIA DGX B200, with the NVIDIA software stack and cost per GPU-hour.
+- [**100 Days of Rust**](https://github.com/arvenugopal/rust-100-days): this series, from Rust basics to AI agents, MCP servers and RAG.
+- [**piiscrub**](https://github.com/arvenugopal/piiscrub): a Rust tool that redacts personal data from text before it goes to an LLM.
+- **Blood language work**: ports and agent tools in Blood, the new systems language. Coming soon.
+
 ## License
 
 Licensed under the [Apache License 2.0](LICENSE).

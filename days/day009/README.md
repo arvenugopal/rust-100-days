@@ -1,21 +1,30 @@
 # Day 009: Ownership Basics
 
-## 1. Theory & Explanation
-**Ownership Basics** is a core building block in Rust. Understanding how Rust enforces safety, types, and zero-cost abstractions here prepares you for building reliable systems, AI agents, MCP servers, and RAG pipelines.
+**Goal:** understand the rule that replaces a garbage collector.
 
-## 2. Practical Exercise (`main.rs`)
-Open `main.rs` in this folder, review `solve(input)` and `tests::test_day_009`, and experiment by modifying the logic and assertions.
+## Theory
+Three rules:
+1. Each value has one **owner**.
+2. There is one owner at a time.
+3. When the owner goes out of scope, the value is **dropped** and its memory freed.
 
-## 3. Steps to Run on Your Laptop
-1. Open your terminal and navigate to this day's folder:
-   ```bash
-   cd days/day009
-   ```
-2. Run the unit test:
-   ```bash
-   rustc --test main.rs -o /tmp/day009_test && /tmp/day009_test
-   ```
-3. Compile and run the program:
-   ```bash
-   rustc main.rs -o /tmp/day009 && /tmp/day009
-   ```
+- `String::from("x")` allocates on the heap; the `String` variable owns that memory.
+- Passing a `String` to a function **moves** ownership into it. The caller can't use it afterwards: the compiler says `borrow of moved value`.
+- A function can hand ownership back by returning the value.
+- `.clone()` makes a full copy with its own owner. It costs an allocation, so use it on purpose, not to quiet the compiler.
+- Next: Day 10 covers moves vs copies, Day 11 shows how to lend a value without giving it away.
+
+## Code in `main.rs`
+- `consume_and_count(log: String)` takes ownership and drops the log when it returns.
+- `append_suffix(name, suffix)` takes ownership, changes the value and returns it.
+- `scope_demo` records when a value inside an inner `{ }` block is dropped.
+
+## Exercise
+Write `make_config_line(key, value) -> String` that returns `"mtu=9000"`. Then, in `main`, uncomment `println!("{log}")` after `consume_and_count(log)` and read the error: it points at the line where `log` moved.
+
+## Run it
+```bash
+cd days/day009
+rustc --edition 2021 --test main.rs -o /tmp/day009_test && /tmp/day009_test
+rustc --edition 2021 main.rs -o /tmp/day009 && /tmp/day009
+```

@@ -1,21 +1,30 @@
 # Day 003: Shadowing & Constants
 
-## 1. Theory & Explanation
-**Shadowing & Constants** is a core building block in Rust. Understanding how Rust enforces safety, types, and zero-cost abstractions here prepares you for building reliable systems, AI agents, MCP servers, and RAG pipelines.
+**Goal:** tell `const`, `mut` and shadowing apart.
 
-## 2. Practical Exercise (`main.rs`)
-Open `main.rs` in this folder, review `solve(input)` and `tests::test_day_003`, and experiment by modifying the logic and assertions.
+## Theory
+- **`const`** is fixed at compile time, needs a type, and can live outside functions: `const DEFAULT_MTU: u32 = 1500;`.
+- **Shadowing** is a new `let` with the same name. The old value is gone from view; the new one can have a different type. It's common when cleaning input step by step: text, then trimmed text, then a number.
+- **`mut`** changes a value in place and can never change its type. Shadowing creates a new binding each time, and every step stays immutable.
+- The last expression in a function, with no semicolon, is its return value.
 
-## 3. Steps to Run on Your Laptop
-1. Open your terminal and navigate to this day's folder:
-   ```bash
-   cd days/day003
-   ```
-2. Run the unit test:
-   ```bash
-   rustc --test main.rs -o /tmp/day003_test && /tmp/day003_test
-   ```
-3. Compile and run the program:
-   ```bash
-   rustc main.rs -o /tmp/day003 && /tmp/day003
-   ```
+```rust
+let mtu = " 9000 ";          // &str
+let mtu: u32 = mtu.trim().parse().unwrap_or(1500); // now u32
+```
+
+## Code in `main.rs`
+- `parse_mtu` trims, parses, falls back to `DEFAULT_MTU`, and caps at `JUMBO_MTU`.
+- `normalise_hostname` trims, lowercases and drops a trailing dot, shadowing `name` at each step.
+
+## Exercise
+Write `normalise_hostname("  Core-SW01.Example.COM. ")` so it returns `"core-sw01.example.com"`. Use shadowing, no `mut`.
+
+Hint: `trim()`, `to_lowercase()`, `trim_end_matches('.')`.
+
+## Run it
+```bash
+cd days/day003
+rustc --edition 2021 --test main.rs -o /tmp/day003_test && /tmp/day003_test
+rustc --edition 2021 main.rs -o /tmp/day003 && /tmp/day003
+```

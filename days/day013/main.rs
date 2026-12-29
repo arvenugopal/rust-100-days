@@ -1,11 +1,47 @@
 // Day 013: String Slices (&str)
-pub fn solve(input: i32) -> i32 {
-    input + 13
+// A &str is a borrowed view into UTF-8 text: a pointer and a length. String
+// literals are &str. Slicing uses byte ranges, which must land on character
+// boundaries, so prefer methods like split, find and trim over raw indexes.
+
+/// The first whitespace-separated word, as a slice of the input (no allocation).
+pub fn first_word(s: &str) -> &str {
+    match s.find(' ') {
+        Some(i) => &s[..i],
+        None => s,
+    }
+}
+
+/// Split "key=value" into two slices.
+pub fn key_value(line: &str) -> Option<(&str, &str)> {
+    let (k, v) = line.split_once('=')?;
+    Some((k.trim(), v.trim()))
+}
+
+/// Exercise: domain part of an email address, as a slice.
+pub fn email_domain(email: &str) -> Option<&str> {
+    let at = email.rfind('@')?;
+    let domain = &email[at + 1..];
+    if domain.is_empty() {
+        None
+    } else {
+        Some(domain)
+    }
 }
 
 fn main() {
-    let result = solve(10);
-    println!("Day 013 (String Slices (&str)) -> {result}");
+    let cmd = String::from("show ip route");
+    let w = first_word(&cmd); // &String coerces to &str
+    println!("first word: {w}");
+    println!("literal works too: {}", first_word("ping 8.8.8.8"));
+
+    println!("{:?}", key_value(" mtu = 9000 "));
+    println!("{:?}", email_domain("noc@example.net"));
+
+    let city = "Chennai";
+    println!("bytes {} chars {}", city.len(), city.chars().count());
+    let tamil = "வணக்கம்";
+    println!("bytes {} chars {}", tamil.len(), tamil.chars().count());
+    // &tamil[0..1] would panic: byte 1 is in the middle of a character.
 }
 
 #[cfg(test)]
@@ -13,7 +49,22 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_day_013() {
-        assert_eq!(solve(10), 23);
+    fn first_words() {
+        assert_eq!(first_word("show ip route"), "show");
+        assert_eq!(first_word("reload"), "reload");
+        assert_eq!(first_word(""), "");
+    }
+
+    #[test]
+    fn key_values() {
+        assert_eq!(key_value(" mtu = 9000 "), Some(("mtu", "9000")));
+        assert_eq!(key_value("no equals"), None);
+    }
+
+    #[test]
+    fn email_domains() {
+        assert_eq!(email_domain("noc@example.net"), Some("example.net"));
+        assert_eq!(email_domain("bad"), None);
+        assert_eq!(email_domain("bad@"), None);
     }
 }

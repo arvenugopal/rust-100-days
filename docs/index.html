@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>100 Days of Rust — Basics to AI Agents, MCP & RAG</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
+    header { background: linear-gradient(135deg, #ea580c, #dc2626); padding: 48px 20px; text-align: center; color: #fff; }
+    header h1 { margin: 0 0 8px; font-size: 2.2rem; }
+    main { max-width: 920px; margin: 32px auto; padding: 0 16px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+    h2 { color: #fb923c; margin-top: 0; }
+    a { color: #38bdf8; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { background: #0f172a; padding: 2px 6px; border-radius: 6px; color: #fcd34d; }
+    pre { background: #0f172a; padding: 14px; border-radius: 8px; overflow-x: auto; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .pill { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>100 Days of Rust</h1>
+    <p>From Variables &amp; Ownership to AI Agents, MCP Servers, and RAG in Rust</p>
+  </header>
+  <main>
+    <div class="card">
+      <h2>1. Course Structure</h2>
+      <div class="grid">
+        <div class="pill"><strong>Days 1–20</strong><br/>Variables, Loops, Ownership, Structs, Enums</div>
+        <div class="pill"><strong>Days 21–40</strong><br/>Result/Option, Vec, HashMap, Traits, Tests</div>
+        <div class="pill"><strong>Days 41–80</strong><br/>Threads, JSON, Async, APIs, Retries</div>
+        <div class="pill"><strong>Days 81–100</strong><br/>AI Agents, MCP, RAG, Approval Gates</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>2. Theory &amp; Flow</h2>
+      <p>Start with <a href="https://github.com/arvenugopal/rust-100-days/blob/main/FUNDAMENTALS.md">FUNDAMENTALS.md</a> and <a href="https://github.com/arvenugopal/rust-100-days/blob/main/docs/LEARNING_GUIDE.md">LEARNING_GUIDE.md</a>.</p>
+      <pre>Fundamentals (Variables, Loops, Ownership)
+  └─► Safe Data &amp; Errors (Structs, Enums, Result, Traits)
+        └─► Async, JSON &amp; I/O (Serde, Channels, HTTP)
+              └─► AI Building Blocks (Tools, MCP, RAG)
+                    └─► 4 Agentic Capstones</pre>
+    </div>
+    <div class="card">
+      <h2>3. Run Any Day on Your Laptop</h2>
+      <pre>cd days/day001
+rustc --test main.rs -o /tmp/day001_test &amp;&amp; /tmp/day001_test
+rustc main.rs -o /tmp/day001 &amp;&amp; /tmp/day001</pre>
+    </div>
+    <div class="card">
+      <h2>4. 4 Agentic Capstone Projects</h2>
+      <ul>
+        <li><code>projects/day85_ai_agent</code> — Tool-calling AI Agent with step &amp; tool guards</li>
+        <li><code>projects/day92_mcp_server</code> — JSON-RPC 2.0 stdio MCP Server</li>
+        <li><code>projects/day100_rag_assistant</code> — Document chunk retrieval &amp; grounded Q&amp;A</li>
+        <li><code>projects/day104_multi_agent_orchestrator</code> — Planner → Executor → Reviewer with human approval</li>
+      </ul>
+      <p>Run all 4: <code>cargo test --workspace</code></p>
+    </div>
+  </main>
+</body>
+</html>

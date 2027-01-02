@@ -1,4 +1,4 @@
-// Day 009b (bonus): Memory: the Stack and the Heap
+// Day 008b (bonus): Memory: the Stack and the Heap
 // Fixed-size values live on the stack. Growing data lives on the heap, with a
 // small handle (pointer, length, capacity) on the stack. The owner frees it.
 

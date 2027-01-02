@@ -16,8 +16,8 @@ Lessons marked ★ are **bonus lessons** that fill in basics, placed next to the
 - [Day 006](days/day006): Functions & Return Values
 - [Day 007](days/day007): If/Else Expressions
 - [Day 008](days/day008): Loops (loop, while, for)
+  - ★ [Day 008b](days/day008b) (bonus): Memory: the Stack and the Heap
 - [Day 009](days/day009): Ownership Basics
-  - ★ [Day 009b](days/day009b) (bonus): Memory: the Stack and the Heap
 - [Day 010](days/day010): Move Semantics
 - [Day 011](days/day011): Borrowing (&T)
 - [Day 012](days/day012): Mutable Borrowing (&mut T)

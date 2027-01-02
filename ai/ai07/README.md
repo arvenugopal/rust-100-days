@@ -23,7 +23,7 @@
 
 **The rule.** Entry `(i, j)` of `A·B` is the dot product of row `i` of `A` with column `j` of `B`. This only works when `A`'s column count equals `B`'s row count: `(m × k) · (k × n) = (m × n)`. Most bugs in model code are shape mismatches, so check shapes and return a clear error instead of crashing later.
 
-**Why one flat `Vec`?** A `Vec<Vec<f32>>` scatters each row in a different heap block (Day 009b). One flat `Vec<f32>` keeps everything side by side in memory, which is faster for the CPU to read and is how NumPy, PyTorch and the Rust libraries store tensors too.
+**Why one flat `Vec`?** A `Vec<Vec<f32>>` scatters each row in a different heap block (Day 008b). One flat `Vec<f32>` keeps everything side by side in memory, which is faster for the CPU to read and is how NumPy, PyTorch and the Rust libraries store tensors too.
 
 **A layer in one line:** `outputs = activation(X · W + b)`, where `b` is a row of biases broadcast to every row.
 

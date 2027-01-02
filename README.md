@@ -39,7 +39,7 @@ Each sits next to the day it belongs to, so you can take it in order:
 | [Day 001b](days/day001b) | From source file to running program: compiling, debug vs release |
 | [Day 001c](days/day001c) | Reading compiler errors, and the ones you'll meet first |
 | [Day 004b](days/day004b) | Numbers and their limits: overflow, casting, float precision, NaN |
-| [Day 009b](days/day009b) | Memory: the stack and the heap, and why ownership exists |
+| [Day 008b](days/day008b) | Memory: the stack and the heap, and why ownership exists |
 | [Day 029b](days/day029b) | Unicode: bytes, chars and letters, safe slicing |
 | [Day 054b](days/day054b) | Mini app: a grade report CLI with modules, files, a trait, streaming output and tests |
 | [Day 060b](days/day060b) | Macros with `macro_rules!` |

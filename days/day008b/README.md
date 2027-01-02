@@ -1,4 +1,4 @@
-# Day 009b (bonus): Memory: the Stack and the Heap
+# Day 008b (bonus): Memory: the Stack and the Heap
 
 **Goal:** picture where your values live in memory, so ownership (Day 9), moves (Day 10) and `Box` (Day 46) make sense instead of feeling like rules to memorise.
 
@@ -42,7 +42,7 @@ Write `growth_steps(n: usize) -> Vec<usize>` that pushes `0..n` into an empty `V
 
 ## Run it
 ```bash
-cd days/day009b
-rustc --edition 2021 --test main.rs -o /tmp/day009b_test && /tmp/day009b_test
-rustc --edition 2021 main.rs -o /tmp/day009b && /tmp/day009b
+cd days/day008b
+rustc --edition 2021 --test main.rs -o /tmp/day008b_test && /tmp/day008b_test
+rustc --edition 2021 main.rs -o /tmp/day008b && /tmp/day008b
 ```

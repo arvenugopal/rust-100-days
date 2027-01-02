@@ -6,7 +6,7 @@
 - **Days 46–60:** Systems Rust (smart pointers, threads, channels, files, CLI args, JSON, patterns)
 - **Days 61–70:** Async & Services (async/await, timeouts, logging, HTTP, routing, auth, rate limiting, retries)
 - **Days 71–100:** AI Engineering (agent building blocks, MCP servers, RAG, planner/executor/reviewer, evals, metrics)
-- **★ Bonus lessons:** basics filled in, next to the day they belong to: 001b (source to binary), 001c (compiler errors), 004b (number limits), 009b (stack and heap), 029b (Unicode), 054b (mini CLI app), 060b (macros), 060c (unsafe and safe wrappers)
+- **★ Bonus lessons:** basics filled in, next to the day they belong to: 001b (source to binary), 001c (compiler errors), 004b (number limits), 008b (stack and heap), 029b (Unicode), 054b (mini CLI app), 060b (macros), 060c (unsafe and safe wrappers)
 - **Rust for AI (AI 01–14):** after Day 100, build a small neural text classifier from scratch in `ai/`
 - **Capstones:** four complete projects in `projects/`
 
@@ -45,7 +45,7 @@ rustc --edition 2021 main.rs -o /tmp/day001 && /tmp/day001
 
 ---
 
-Bonus lessons work the same way, for example `cd days/day009b`. The Rust for AI lessons live in `ai/`:
+Bonus lessons work the same way, for example `cd days/day008b`. The Rust for AI lessons live in `ai/`:
 ```bash
 cd ai/ai08
 rustc --edition 2021 --test main.rs -o /tmp/ai08_test && /tmp/ai08_test

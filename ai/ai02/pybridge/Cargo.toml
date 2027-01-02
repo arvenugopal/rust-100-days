@@ -1,0 +1,17 @@
+# A Python extension module written in Rust, built with maturin.
+# It has its own [workspace] so the repo's main workspace stays std only.
+[package]
+name = "textkit"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+name = "textkit"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.30", features = ["extension-module"] }
+
+[workspace]

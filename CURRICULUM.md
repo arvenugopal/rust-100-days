@@ -2,16 +2,22 @@
 
 Each day links to its folder: theory, exercise and tested code. All 100 days have full lessons.
 
+Lessons marked ★ are **bonus lessons** that fill in basics, placed next to the day they belong to. After Day 100 comes the **Rust for AI** track (14 lessons). In total: 100 days + 8 bonus lessons + 14 AI lessons = 122 lessons, every one with tests.
+
 ## Phase 1: Basics (Days 1–20)
 - [Day 001](days/day001): Hello Rust & Cargo
+  - ★ [Day 001b](days/day001b) (bonus): From Source File to Running Program
+  - ★ [Day 001c](days/day001c) (bonus): Reading Compiler Errors
 - [Day 002](days/day002): Variables & Mutability
 - [Day 003](days/day003): Shadowing & Constants
 - [Day 004](days/day004): Scalar Types
+  - ★ [Day 004b](days/day004b) (bonus): Numbers and Their Limits
 - [Day 005](days/day005): Tuples & Arrays
 - [Day 006](days/day006): Functions & Return Values
 - [Day 007](days/day007): If/Else Expressions
 - [Day 008](days/day008): Loops (loop, while, for)
 - [Day 009](days/day009): Ownership Basics
+  - ★ [Day 009b](days/day009b) (bonus): Memory: the Stack and the Heap
 - [Day 010](days/day010): Move Semantics
 - [Day 011](days/day011): Borrowing (&T)
 - [Day 012](days/day012): Mutable Borrowing (&mut T)
@@ -34,6 +40,7 @@ Each day links to its folder: theory, exercise and tested code. All 100 days hav
 - [Day 027](days/day027): Custom Error Enums
 - [Day 028](days/day028): Vectors (Vec<T>)
 - [Day 029](days/day029): Strings (String vs &str)
+  - ★ [Day 029b](days/day029b) (bonus): Unicode: Bytes, Chars and What People See
 - [Day 030](days/day030): HashMap<K, V>
 - [Day 031](days/day031): HashSet<T>
 - [Day 032](days/day032): Generics in Functions
@@ -61,12 +68,15 @@ Each day links to its folder: theory, exercise and tested code. All 100 days hav
 - [Day 052](days/day052): Message Passing (mpsc)
 - [Day 053](days/day053): File Reading & Writing
 - [Day 054](days/day054): Command-Line Args
+  - ★ [Day 054b](days/day054b) (bonus): Mini App: a Grade Report Tool
 - [Day 055](days/day055): Environment Variables
 - [Day 056](days/day056): JSON Parsing Basics
 - [Day 057](days/day057): JSON Serialization
 - [Day 058](days/day058): Builder Pattern
 - [Day 059](days/day059): State Machine Pattern
 - [Day 060](days/day060): Newtype Pattern
+  - ★ [Day 060b](days/day060b) (bonus): Macros with macro_rules!
+  - ★ [Day 060c](days/day060c) (bonus): Unsafe Code and Safe Wrappers
 
 ## Phase 4: Async & Services (Days 61–70)
 - [Day 061](days/day061): Async/Await Concepts
@@ -117,6 +127,23 @@ Each day links to its folder: theory, exercise and tested code. All 100 days hav
 - [Day 098](days/day098): Eval Harness
 - [Day 099](days/day099): Observability Metrics
 - [Day 100](days/day100): Day 100 Review & Capstone Prep
+
+## Phase 9: Rust for AI (after Day 100)
+Build a small text classifier from scratch: tokens, a neuron, matrices, gradient descent, a neural network, embeddings, checking against Python and measuring speed. Standard library only, except lesson 02's PyO3 bridge.
+- [AI 01](ai/ai01): Why Rust for AI: Numbers, Vectors and the Plan
+- [AI 02](ai/ai02): Rust and Python Together (PyO3)
+- [AI 03](ai/ai03): Text to Tokens
+- [AI 04](ai/ai04): Learning Word Weights
+- [AI 05](ai/ai05): A Neuron
+- [AI 06](ai/ai06): Activations
+- [AI 07](ai/ai07): Tensors and Matrix Multiplication
+- [AI 08](ai/ai08): Gradient Descent
+- [AI 09](ai/ai09): A Neural Network in Rust
+- [AI 10](ai/ai10): Batching and Padding
+- [AI 11](ai/ai11): Embeddings and Masked Pooling
+- [AI 12](ai/ai12): Checking Against Python
+- [AI 13](ai/ai13): Measuring Speed
+- [AI 14](ai/ai14): Putting It Together, Saving the Model, and Next Steps
 
 ## Capstones
 - [`day85_ai_agent`](projects/day85_ai_agent): tool-calling agent loop

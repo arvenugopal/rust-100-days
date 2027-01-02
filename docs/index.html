@@ -29,17 +29,19 @@
 <body>
   <header>
     <h1>100 Days of Rust</h1>
-    <p>From Rust basics to AI agents, MCP servers and RAG. Click any day or capstone to open its theory, exercise and code.</p>
+    <p>From Rust basics to AI agents, MCP servers and RAG, plus bonus lessons on the basics and a Rust for AI track. Click any lesson or capstone to open its theory, exercise and code.</p>
     <p>By Venugopal A.R. · <a href="#about" style="color:#fff;text-decoration:underline">About me</a></p>
   </header>
   <main>
     <div class="card">
-      <h2>1. Interactive 100-Day Curriculum</h2>
+      <h2>1. Interactive Curriculum: 100 Days + 8 Bonus + 14 Rust for AI</h2>
       <div class="tabs">
         <button class="tab active" onclick="showRange(1, 20, this)">Days 1–20: Basics</button>
         <button class="tab" onclick="showRange(21, 45, this)">Days 21–45: Core Rust</button>
         <button class="tab" onclick="showRange(46, 70, this)">Days 46–70: Production</button>
         <button class="tab" onclick="showRange(71, 100, this)">Days 71–100: Agents, MCP &amp; RAG</button>
+        <button class="tab" onclick="showList(BONUS, this)">★ Bonus: Basics Filled In</button>
+        <button class="tab" onclick="showList(AI_TRACK, this)">Rust for AI (after Day 100)</button>
       </div>
       <div id="days-grid" class="grid"></div>
     </div>
@@ -57,7 +59,8 @@
   └─► Safe Data &amp; Errors (Structs, Enums, Result, Traits)
         └─► Async, JSON &amp; I/O (Serde, Channels, HTTP)
               └─► AI Building Blocks (Tools, MCP, RAG)
-                    └─► 4 Agentic Capstones</pre>
+                    └─► 4 Agentic Capstones
+                          └─► Rust for AI (tokens, neurons, gradient descent, embeddings)</pre>
     </div>
 
     <div class="card">
@@ -97,6 +100,55 @@
   <script>
     const base = "https://github.com/arvenugopal/rust-100-days/tree/main/days";
     const TITLES = ["Hello Rust & Cargo", "Variables & Mutability", "Shadowing & Constants", "Scalar Types", "Tuples & Arrays", "Functions & Return Values", "If/Else Expressions", "Loops (loop, while, for)", "Ownership Basics", "Move Semantics", "Borrowing (&T)", "Mutable Borrowing (&mut T)", "String Slices (&str)", "Array & Vec Slices", "Structs & Fields", "Tuple Structs & Unit Structs", "Methods & impl Blocks", "Associated Functions", "Enums & Variants", "Match & Exhaustiveness", "Option<T> & Some/None", "if let & while let", "Modules & Visibility", "Paths & use", "Result<T, E>", "The ? Operator", "Custom Error Enums", "Vectors (Vec<T>)", "Strings (String vs &str)", "HashMap<K, V>", "HashSet<T>", "Generics in Functions", "Generics in Structs", "Traits & Implementations", "Default Trait Methods", "Trait Bounds & where", "Lifetimes Basics", "Lifetimes in Structs", "Closures & Fn Traits", "Iterators & next()", "map & filter", "fold & collect", "Unit Tests (#[test])", "Test Assertions & should_panic", "Doc Tests", "Smart Pointers: Box<T>", "Rc<T> Reference Counting", "RefCell<T> Interior Mutability", "Arc<T> Thread-Safe Sharing", "Mutex<T> & Locks", "Spawning Threads", "Message Passing (mpsc)", "File Reading & Writing", "Command-Line Args", "Environment Variables", "JSON Parsing Basics", "JSON Serialization", "Builder Pattern", "State Machine Pattern", "Newtype Pattern", "Async/Await Concepts", "Futures & Polling", "Async Channels", "Timeouts & Cancellation", "Structured Logging", "HTTP Client Concepts", "REST API Routing", "Middleware & Auth", "Rate Limiting", "Retry with Backoff", "Prompt Templates", "Token Counting & Budgets", "Tool Schema Definitions", "Tool Registry", "Deterministic Mock LLM", "Agent Step Loop", "Max-Step Guards", "Prompt Injection Defense", "Secret Redaction", "Audit Log Hashing", "MCP JSON-RPC Init", "MCP tools/list", "MCP tools/call", "MCP Schema Validation", "MCP Error Codes", "Document Chunking", "Stopword Filtering", "Term Frequency", "Cosine / Overlap Scoring", "Top-K Retrieval", "Grounded Prompting", "Citation Formatting", "Planner Agent", "Executor Agent", "Reviewer Agent", "Human Approval Gate", "Rollback on Failure", "Eval Harness", "Observability Metrics", "Day 100 Review & Capstone Prep"];
+    const repo = "https://github.com/arvenugopal/rust-100-days/tree/main";
+    const BONUS = [
+      ["days/day001b", "Day 001b", "From Source File to Running Program"],
+      ["days/day001c", "Day 001c", "Reading Compiler Errors"],
+      ["days/day004b", "Day 004b", "Numbers and Their Limits"],
+      ["days/day009b", "Day 009b", "Memory: the Stack and the Heap"],
+      ["days/day029b", "Day 029b", "Unicode: Bytes, Chars and Letters"],
+      ["days/day054b", "Day 054b", "Mini App: a Grade Report Tool"],
+      ["days/day060b", "Day 060b", "Macros with macro_rules!"],
+      ["days/day060c", "Day 060c", "Unsafe Code and Safe Wrappers"],
+    ];
+    const AI_TRACK = [
+      ["ai/ai01", "AI 01", "Why Rust for AI: Numbers and Vectors"],
+      ["ai/ai02", "AI 02", "Rust and Python Together (PyO3)"],
+      ["ai/ai03", "AI 03", "Text to Tokens"],
+      ["ai/ai04", "AI 04", "Learning Word Weights"],
+      ["ai/ai05", "AI 05", "A Neuron"],
+      ["ai/ai06", "AI 06", "Activations"],
+      ["ai/ai07", "AI 07", "Tensors & Matrix Multiplication"],
+      ["ai/ai08", "AI 08", "Gradient Descent"],
+      ["ai/ai09", "AI 09", "A Neural Network in Rust"],
+      ["ai/ai10", "AI 10", "Batching & Padding"],
+      ["ai/ai11", "AI 11", "Embeddings & Masked Pooling"],
+      ["ai/ai12", "AI 12", "Checking Against Python"],
+      ["ai/ai13", "AI 13", "Measuring Speed"],
+      ["ai/ai14", "AI 14", "Putting It Together & Next Steps"],
+    ];
+    function card(href, label, title) {
+      const a = document.createElement('a');
+      a.className = 'day-card';
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      const num = document.createElement('div');
+      num.className = 'day-num';
+      num.textContent = label;
+      const topic = document.createElement('div');
+      topic.className = 'day-topic';
+      topic.textContent = title;
+      a.append(num, topic);
+      return a;
+    }
+    function showList(list, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const grid = document.getElementById('days-grid');
+      grid.innerHTML = '';
+      list.forEach(([path, label, title]) => grid.appendChild(card(`${repo}/${path}`, label, title)));
+    }
     function showRange(start, end, btn) {
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
       if (btn) btn.classList.add('active');

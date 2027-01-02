@@ -19,8 +19,33 @@ jobs:
       - run: cargo test --workspace
 
   days:
+    name: days and AI lessons
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - run: ./scripts/test-days.sh
+
+  python-bridge:
+    name: AI 02 Rust-Python bridge (PyO3)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai/ai02/pybridge
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: cargo fmt --check
+      - run: cargo clippy -- -D warnings
+      - run: cargo test
+      - run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          pip install maturin
+          maturin develop
+          python test_textkit.py
